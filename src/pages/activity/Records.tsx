@@ -6,7 +6,7 @@ import { db, type Entry } from "../../database/database";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
 import { addDays } from "../../utils/dates";
-import { CONFIG, TOPICS } from "./config";
+import { CONFIG } from "./config";
 
 function Page({ kind }: { kind: string }) {
   const cfg = CONFIG[kind];
@@ -35,7 +35,7 @@ function Page({ kind }: { kind: string }) {
     const stamp = new Date().toISOString();
     setBusy(true);
     try {
-      await db[cfg.table].put({ ...editing, ...values, title: values.title, date: values.date,
+      await db[cfg.table].put({ ...editing, ...values, title: values.title || values.topic || values.place, date: values.date,
         count: values.count ? Number(values.count) : undefined, images, createdAt: editing?.createdAt ?? stamp, updatedAt: stamp });
       reset();
       setStatus("Saved");
@@ -64,15 +64,15 @@ function Page({ kind }: { kind: string }) {
             return (
               <label key={key}>{label}
                 {type === "select" ? <select name={key} defaultValue={value || options![0]}>{options!.map(o => <option key={o}>{o}</option>)}</select>
-                  : type === "textarea" ? <textarea name={key} defaultValue={value} />
                   : <input name={key} type={type} required={required} defaultValue={value} min={type === "number" ? 1 : undefined}
-                      max={type === "date" ? now : undefined} list={key === "topic" ? "topics" : undefined} />}
+                      max={type === "date" ? now : undefined} />}
               </label>
             );
           })}
-          <datalist id="topics">{[...new Set([...TOPICS, ...data.artworks.map(a => a.topic ?? "")])].map(t => <option key={t} value={t} />)}</datalist>
-          <label>{cfg.images}<input type="file" accept="image/*" multiple onChange={e => setPicked([...(e.target.files ?? [])])} /></label>
-          <div>{(picked.length ? picked : editing?.images ?? []).map((b, i) => <Thumb key={i} blob={b} />)}</div>
+          {cfg.images && <>
+            <label>{cfg.images}<input type="file" accept="image/*" multiple onChange={e => setPicked([...(e.target.files ?? [])])} /></label>
+            <div>{(picked.length ? picked : editing?.images ?? []).map((b, i) => <Thumb key={i} blob={b} />)}</div>
+          </>}
           <button disabled={busy}>Save</button> {editing && <button type="button" onClick={() => reset()}>Cancel</button>}
           <span role="status"> {status}</span>
         </form>
@@ -87,9 +87,8 @@ function Page({ kind }: { kind: string }) {
         {shown.map(i => (
           <div className="task" key={i.id}>
             <span className="grow"><b>{i.title}</b><br />
-              <small>{[i.date, i.topic, i.place, i.category, i.status, i.count && `${i.count} drawings`].filter(Boolean).join(", ")}</small>
-              {i.notes && <><br /><small>{i.notes}</small></>}<br />
-              {i.images.map((b, n) => <Thumb key={n} blob={b} />)}
+              <small>{[i.date, i.artType, i.place, i.category, i.status].filter(Boolean).join(", ")}</small>
+              {cfg.images && i.images.map((b, n) => <Thumb key={n} blob={b} />)}
             </span>
             {i.status && i.status !== "Watched" && <button onClick={() => reset({ ...i, status: "Watched", date: now })}>Mark watched</button>}
             <button onClick={() => { reset(i); window.scrollTo(0, 0); }}>Edit</button>

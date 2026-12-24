@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import Card from "../components/common/Card";
-import Thumb from "../components/common/Thumb";
 import { dayScore, taskPoints } from "../engine/scoring/score";
 import { PILLARS, TASKS } from "../engine/scoring/scoringConfig";
 import { RANKS, rankIndex } from "../engine/streaks/streak";
@@ -8,10 +7,7 @@ import { useSelectedDate } from "../hooks/useSelectedDate";
 import { useTracker } from "../hooks/useTracker";
 export default function Home() {
   const { date } = useSelectedDate();
-  const { done, targets, stats, qualify, artworks, travel, entertainment } = useTracker();
-  const recent = Object.entries({ art: artworks, travel, entertainment })
-    .flatMap(([kind, list]) => list.map(item => ({ kind, item })))
-    .sort((a, b) => b.item.updatedAt.localeCompare(a.item.updatedAt)).slice(0, 5);
+  const { done, targets, stats, qualify } = useTracker();
   const i = rankIndex(stats.streak), next = RANKS[i + 1];
   const score = dayScore(date, done, targets);
   return (
@@ -34,17 +30,7 @@ export default function Home() {
             </div>
           );
         })}
-        <Link to="/daily">Open daily tasks</Link>
-      </Card>
-      <Card title="Recent activity">
-        <p><Link to="/activity/art">Add artwork</Link>, <Link to="/activity/travel">Add travel</Link>, <Link to="/activity/entertainment">Add entertainment</Link></p>
-        {recent.map(({ kind, item }) => (
-          <div className="task" key={`${kind}${item.id}`}>
-            {item.images[0] && <Thumb blob={item.images[0]} />}
-            <span className="grow">{item.title}<br /><small>Activity, {kind}, {item.date || item.status}</small></span>
-            <Link to={`/activity/${kind}`}>View</Link>
-          </div>
-        ))}
+        <p><Link to="/daily">Open daily tasks</Link>, <Link to="/activity/art">Add artwork</Link>, <Link to="/activity/travel">Add travel</Link>, <Link to="/activity/entertainment">Add entertainment</Link></p>
       </Card>
     </div>
   );

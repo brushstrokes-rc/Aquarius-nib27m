@@ -4,7 +4,7 @@ import { entryFor, taskPoints } from "../../engine/scoring/score";
 import { REST_ID, type Task } from "../../engine/scoring/scoringConfig";
 import { useTracker } from "../../hooks/useTracker";
 export default function TaskRow({ task, date }: { task: Task; date: string }) {
-  const { done, targets, now } = useTracker();
+  const { done, manual, targets, now } = useTracker();
   const entry = entryFor(task, date, done);
   const locked = date > now || (!!entry && entry.date !== date);
   const id = `${task.id}|${date}`;
@@ -15,9 +15,10 @@ export default function TaskRow({ task, date }: { task: Task; date: string }) {
   return (
     <div className="task">
       <label>
-        {!task.target && <input type="checkbox" checked={!!entry || rest} disabled={locked || rest || task.pillar === "activity"} onChange={e => save(e.target.checked ? 1 : 0)} />}
+        {!task.target && <input type="checkbox" checked={!!entry || rest} disabled={locked || rest || (!!entry && !manual.has(id))} onChange={e => save(e.target.checked ? 1 : 0)} />}
         {task.name}
         {rest && <small> (rest day)</small>}
+        {entry?.date === date && !manual.has(id) && <small> (from saved record)</small>}
         {entry && entry.date !== date && <small> (done on {entry.date})</small>}
       </label>
       {task.target && <span>

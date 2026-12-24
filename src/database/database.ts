@@ -4,7 +4,7 @@ type Setting = { key: string; value: unknown; updatedAt: string };
 export type Completion = { id: string; value: number }; // id = "taskId|YYYY-MM-DD", so no duplicates
 export type Freeze = { id?: number; start: string; end: string; reason: string };
 export type Kind = "artworks" | "travel" | "entertainment";
-export type Entry = { id?: number; date: string; title: string; topic?: string; count?: number; place?: string;
+export type Entry = { id?: number; date: string; title: string; topic?: string; artType?: string; count?: number; place?: string;
   category?: string; status?: string; notes?: string; images: Blob[]; createdAt: string; updatedAt: string };
 export const db = new Dexie("ahsp") as Dexie & Record<Kind, EntityTable<Entry, "id">> & {
   settings: EntityTable<Setting, "key">;

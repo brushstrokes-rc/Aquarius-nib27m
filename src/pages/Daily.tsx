@@ -1,6 +1,7 @@
 import TaskRow from "../components/tasks/TaskRow";
-import { dayScore } from "../engine/scoring/score";
-import { PILLARS, TASKS } from "../engine/scoring/scoringConfig";
+import { saveCompletion } from "../database/database";
+import { dayScore, groupScore } from "../engine/scoring/score";
+import { HEALTH_GROUPS, HEALTH_SPLIT, PILLARS, REST_ID, TASKS } from "../engine/scoring/scoringConfig";
 import { useSelectedDate } from "../hooks/useSelectedDate";
 import { useTracker } from "../hooks/useTracker";
 export default function Daily() {
@@ -14,7 +15,18 @@ export default function Daily() {
       {PILLARS.map(p => (
         <details key={p.id} open>
           <summary className={p.id}>{p.name}: {dayScore(date, done, targets, p.id)} / {p.max}</summary>
-          {TASKS.filter(t => t.pillar === p.id).map(t => <TaskRow key={t.id} task={t} date={date} />)}
+          {TASKS.filter(t => t.pillar === p.id && !t.group).map(t => <TaskRow key={t.id} task={t} date={date} />)}
+          {p.id === "health" && HEALTH_GROUPS.map(g => (
+            <details key={g} className="group" open>
+              <summary>{g}: {groupScore(date, done, targets, g)} / {HEALTH_SPLIT[g.toLowerCase() as keyof typeof HEALTH_SPLIT]}</summary>
+              {TASKS.filter(t => t.group === g).map(t => <TaskRow key={t.id} task={t} date={date} />)}
+              {g === "Workout" && <div className="task"><label>
+                <input type="checkbox" checked={done.has(`${REST_ID}|${date}`)} disabled={date > now}
+                  onChange={e => saveCompletion(`${REST_ID}|${date}`, e.target.checked ? 1 : 0)} />
+                Planned rest day
+              </label></div>}
+            </details>
+          ))}
         </details>
       ))}
     </div>

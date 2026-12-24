@@ -1,26 +1,22 @@
-import { db } from "../../database/database";
+import { saveCompletion } from "../../database/database";
 import { entryFor, taskPoints } from "../../engine/scoring/score";
-import type { Task } from "../../engine/scoring/scoringConfig";
+import { REST_ID, type Task } from "../../engine/scoring/scoringConfig";
 import { useTracker } from "../../hooks/useTracker";
-const failed = () => window.alert("Could not save. Check browser storage.");
 export default function TaskRow({ task, date }: { task: Task; date: string }) {
   const { done, targets, now } = useTracker();
   const entry = entryFor(task, date, done);
   const locked = date > now || (!!entry && entry.date !== date);
   const id = `${task.id}|${date}`;
-   const save = async (value: number) => {
-    try {
-      if (value) await db.completions.put({ id, value });
-      else await db.completions.delete(id);
-    } catch { failed(); }
-  };
+  const save = (value: number) => saveCompletion(id, value);
+  const rest = task.id === "muscle" && done.has(`${REST_ID}|${date}`);
   const points = Math.round(taskPoints(task, date, done, targets) * 100) / 100;
   const target = task.target && targets[task.target];
   return (
     <div className="task">
       <label>
-        {!task.target && <input type="checkbox" checked={!!entry} disabled={locked} onChange={e => save(e.target.checked ? 1 : 0)} />}
+        {!task.target && <input type="checkbox" checked={!!entry || rest} disabled={locked || rest} onChange={e => save(e.target.checked ? 1 : 0)} />}
         {task.name}
+        {rest && <small> (rest day)</small>}
         {entry && entry.date !== date && <small> (done on {entry.date})</small>}
       </label>
       {task.target && <span>

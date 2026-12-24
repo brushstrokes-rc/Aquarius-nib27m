@@ -1,5 +1,5 @@
 import { addDays } from "../../utils/dates";
-import { TASKS, type Task, type Targets } from "./scoringConfig";
+import { REST_ID, TASKS, type Task, type Targets } from "./scoringConfig";
 export type Done = Map<string, number>;
 const periodStart = (period: Task["period"], date: string) => {
   if (period === "month") return date.slice(0, 8) + "01";
@@ -16,12 +16,17 @@ export function entryFor(task: Task, date: string, done: Done) {
   }
 }
 export function taskPoints(task: Task, date: string, done: Done, targets: Targets) {
+  if (task.id === "muscle" && done.has(`${REST_ID}|${date}`)) return task.points;
   const entry = entryFor(task, date, done);
   if (!entry) return 0;
   if (!task.target) return task.points;
   const target = targets[task.target];
   return target ? task.points * Math.min(entry.value / target, 1) : 0;
 }
+// Rounded to 2 decimals so sums like 4.2 + 1.4 never show float noise.
+const total = (tasks: Task[], date: string, done: Done, targets: Targets) =>
+  Math.round(tasks.reduce((sum, t) => sum + taskPoints(t, date, done, targets), 0) * 100) / 100;
 export const dayScore = (date: string, done: Done, targets: Targets, pillar?: Task["pillar"]) =>
-  Math.round(TASKS.filter(t => !pillar || t.pillar === pillar)
-    .reduce((sum, t) => sum + taskPoints(t, date, done, targets), 0) * 100) / 100;
+  total(TASKS.filter(t => !pillar || t.pillar === pillar), date, done, targets);
+export const groupScore = (date: string, done: Done, targets: Targets, group: Task["group"]) =>
+  total(TASKS.filter(t => t.group === group), date, done, targets);

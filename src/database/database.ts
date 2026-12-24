@@ -10,5 +10,22 @@ export const db = new Dexie("ahsp") as Dexie & {
 };
 db.version(1).stores({ settings: "key" });
 db.version(2).stores({ completions: "id", freezes: "++id" });
+// Version 3 splits old "diet" and "workout" ticks into parts. Old records are kept.
+// An old workout tick may have been a rest day, so it never becomes cardio.
+db.version(3).stores({}).upgrade(async tx => {
+  const table = tx.table("completions");
+  const split: Record<string, string[]> = { diet: ["water", "veg", "sunlight", "protein"], workout: ["muscle"] };
+  const old = (await table.toArray()) as Completion[];
+  await table.bulkPut(old.flatMap(({ id, value }) => {
+    const [task, date] = id.split("|");
+    return (split[task] ?? []).map(part => ({ id: `${part}|${date}`, value }));
+  }));
+});
+export async function saveCompletion(id: string, value: number) {
+  try {
+    if (value) await db.completions.put({ id, value });
+    else await db.completions.delete(id);
+  } catch { window.alert("Could not save. Check browser storage."); }
+}
 export const saveSetting = (key: string, value: unknown) =>
   db.settings.put({ key, value, updatedAt: new Date().toISOString() });

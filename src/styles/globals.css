@@ -1,0 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap");
+:root{color-scheme:light;--bg:#eef1f6;--panel:#fff;--ink:#17213a;--line:#c9d1e0;--accent:#2f4bd8;--activity:#ffb38a;--health:#8fd9b6;--study:#a9b8ff;--plan:#f2d46b}
+:root[data-theme="night"]{color-scheme:dark;--bg:#121a30;--panel:#1b2644;--ink:#e8ecf8;--line:#34416a;--accent:#8fa2ff;--activity:#8a4a2c;--health:#22684a;--study:#3c4a9e;--plan:#74601a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);padding:1rem;display:flex;flex-direction:column;gap:.25rem}
+.brand{font-size:1.8rem;margin-bottom:1rem}
+.sidebar a{color:inherit;text-decoration:none;padding:.55rem .7rem;border-radius:6px}
+.sidebar a.active{background:var(--accent);color:var(--panel)}
+.topbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+.topbar h1{font-size:1.3rem;margin:0 auto 0 0}
+button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem .7rem}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:1rem;max-width:900px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.card h2{margin-top:0}
+.card label{display:grid;gap:.3rem;margin-bottom:.8rem;max-width:240px}
+.split{display:flex;flex-wrap:wrap;gap:4px}
+.split a{flex-basis:80px;display:flex;flex-direction:column;gap:1.5rem;padding:.7rem;border-radius:6px;color:inherit;text-decoration:none}
+.split b{font-size:2rem}
+.activity{background:var(--activity)}.health{background:var(--health)}.study{background:var(--study)}.plan{background:var(--plan)}
+.menu{display:none}
+@media(max-width:700px){.shell{grid-template-columns:1fr}.menu{display:block}.sidebar{display:none;position:fixed;inset:0 30% 0 0;z-index:2}.sidebar.open{display:flex}}

@@ -1,0 +1,25 @@
+import { useLocation } from "react-router-dom";
+import { useSelectedDate } from "../../hooks/useSelectedDate";
+import { THEMES, useTheme } from "../../themes/ThemeProvider";
+import { addDays, today } from "../../utils/dates";
+import { NAV } from "./Sidebar";
+export default function Topbar({ toggle }: { toggle: () => void }) {
+  const { pathname } = useLocation();
+  const { date, setDate } = useSelectedDate();
+  const { theme, setTheme } = useTheme();
+  const title = NAV.find(([p]) => p === pathname)?.[1] ?? "AHSP";
+  return (
+    <header className="topbar">
+      <button className="menu" onClick={toggle} aria-label="Toggle menu">☰</button>
+      <h1>{title}</h1>
+      <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">‹</button>
+      <input type="date" aria-label="Selected date" value={date} onChange={e => e.target.value && setDate(e.target.value)} />
+      <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day">›</button>
+      <button onClick={() => setDate(today())}>Today</button>
+      <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)}>
+        {THEMES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+      </select>
+      <span>Unranked</span>
+    </header>
+  );
+}

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import RankBadge from "../components/common/RankBadge";
 import Card from "../components/common/Card";
 import { dayScore, taskPoints, pointsFor } from "../engine/scoring/score";
 import { PILLARS, TASKS } from "../engine/scoring/scoringConfig";
@@ -13,6 +14,7 @@ export default function Home() {
   return (
     <div className="stack">
       <Card title={RANKS[i][1]}>
+        <RankBadge level={i} />
         <progress aria-label="Progress to next rank" max={next ? next[0] - RANKS[i][0] : 1} value={next ? stats.streak - RANKS[i][0] : 1} />
         <p>{next ? `${next[0] - stats.streak} more days to ${next[1]}` : "Highest rank reached"}</p>
         <p>Streak: <b>{stats.streak}</b>. Highest: <b>{stats.highest}</b>. Completed days: <b>{stats.total}</b>.</p>

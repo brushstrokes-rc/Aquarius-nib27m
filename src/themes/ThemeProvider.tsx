@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-export const THEMES = [{ id: "minimal", name: "Minimal" }, { id: "night", name: "Night" }];
+import { getTheme } from "./themeRegistry";
+export { THEMES } from "./themeRegistry";
 const Ctx = createContext({ theme: "minimal", setTheme: (_: string) => {} });
-const load = () => { try { return localStorage.getItem("ahsp-theme") ?? "minimal"; } catch { return "minimal"; } };
+const load = () => { try { return getTheme(localStorage.getItem("ahsp-theme") ?? "").id; } catch { return "minimal"; } };
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState(load);
   useEffect(() => {

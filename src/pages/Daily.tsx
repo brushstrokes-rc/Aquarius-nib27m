@@ -1,5 +1,5 @@
 import TaskRow from "../components/tasks/TaskRow";
-import { saveCompletion } from "../database/database";
+import { db, saveCompletion } from "../database/database";
 import { dayScore, groupScore } from "../engine/scoring/score";
 import { HEALTH_GROUPS, HEALTH_SPLIT, PILLARS, REST_ID, TASKS } from "../engine/scoring/scoringConfig";
 import { useSelectedDate } from "../hooks/useSelectedDate";
@@ -7,9 +7,18 @@ import { useTracker } from "../hooks/useTracker";
 export default function Daily() {
   const { date } = useSelectedDate();
   const { done, targets, now, start } = useTracker();
+  const ids = [...TASKS.map(t => t.id), REST_ID].map(id => `${id}|${date}`);
+  const clearAll = async () => {
+    if (!window.confirm(`Clear all entries for ${date}?`)) return;
+    try { await db.completions.bulkDelete(ids); }
+    catch { window.alert("Could not clear. Check browser storage."); }
+  };
   return (
     <div className="card">
-      <h2>{dayScore(date, done, targets)} / 100</h2>
+      <div className="head">
+        <h2>{dayScore(date, done, targets)} / 100</h2>
+        <button onClick={clearAll} disabled={!ids.some(id => done.has(id))}>Clear all</button>
+      </div>
       {date > now && <p>You can't complete tasks for a future date.</p>}
       {date < start && <p>This date is before your tracking start, so it doesn't count for your streak.</p>}
       {PILLARS.map(p => (

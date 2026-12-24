@@ -3,7 +3,7 @@ import Card from "../components/common/Card";
 import { db, saveSetting } from "../database/database";
 import { useTracker } from "../hooks/useTracker";
 export default function Settings() {
-  const { targets, qualify, start, freezes, now } = useTracker();
+  const { targets, qualify, start, freezes } = useTracker();
   const [status, setStatus] = useState("");
   const [freezeStatus, setFreezeStatus] = useState("");
   const save = async (e: FormEvent<HTMLFormElement>) => {
@@ -40,7 +40,7 @@ export default function Settings() {
           {field("scope", "Scope minutes", targets.scope)}
           {field("explore", "Explore minutes", targets.explore)}
           {field("qualify", "Score needed for a streak day", qualify, 100)}
-          <label>Tracking start date<input name="start" type="date" required max={now} defaultValue={start} /></label>
+          <label>Tracking start date<input name="start" type="date" required defaultValue={start} /></label>
           <p>Changes also recalculate past days.</p>
           <button>Save settings</button> <span role="status">{status}</span>
         </form>

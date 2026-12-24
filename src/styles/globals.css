@@ -30,3 +30,4 @@ summary{padding:.6rem;border-radius:6px;margin-top:.6rem;cursor:pointer;font-wei
 .task label{flex:1;display:flex;gap:.5rem;align-items:center;margin:0;max-width:none}
 .task input[type=number]{width:5.5rem}
 .group{margin-left:1rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem}

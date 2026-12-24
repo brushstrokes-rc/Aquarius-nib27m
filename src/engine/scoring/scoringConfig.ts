@@ -18,7 +18,7 @@ export type Task = {
 const t = (pillar: Task["pillar"], id: string, name: string, points: number,
   period: Task["period"] = "day", target?: Task["target"]): Task => ({ pillar, id, name, points, period, target });
 const part = (group: NonNullable<Task["group"]>, id: string, name: string, share: number): Task => ({
-  ...t("health", id, name, HEALTH_SPLIT[group.toLowerCase() as keyof typeof HEALTH_SPLIT] * share), group,
+  ...t("health", id, name, Math.round(HEALTH_SPLIT[group.toLowerCase() as keyof typeof HEALTH_SPLIT] * share * 100) / 100), group,
 });
 export const TASKS = [
   t("activity", "art", "Art", 4, "week"),

@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { liveQuery } from "dexie";
-import { db, type Completion, type Freeze, type StudyTargets } from "../database/database";
+import { db, type Completion, type Entry, type Freeze, type Kind, type StudyTargets } from "../database/database";
 import { dayScore } from "../engine/scoring/score";
 import type { Targets } from "../engine/scoring/scoringConfig";
 import { progress } from "../engine/streaks/streak";
 import { today } from "../utils/dates";
 
-type Raw = { settings: { key: string; value: unknown }[]; completions: Completion[]; freezes: Freeze[] };
-function derive({ settings, completions, freezes }: Raw, now: string) {
+type Raw = { settings: { key: string; value: unknown }[]; completions: Completion[]; freezes: Freeze[] } & Record<Kind, Entry[]>;
+function derive({ settings, completions, freezes, artworks, travel, entertainment }: Raw, now: string) {
   const get = <T,>(key: string) => settings.find(s => s.key === key)?.value as T | undefined;
   const study = get<StudyTargets>("studyTargets");
   const plan = get<{ scope: number; explore: number }>("planTargets");
@@ -16,9 +16,14 @@ function derive({ settings, completions, freezes }: Raw, now: string) {
   const qualify = get<number>("qualifyingScore") ?? 80;
   const start = get<string>("trackingStart") ?? now;
   const done = new Map(completions.map(c => [c.id, c.value]));
+  const manual = new Set(done.keys());
+  // Saved records tick their task. Nothing is copied, so edits and deletes recalculate by themselves.
+  artworks.forEach(a => done.set(`art|${a.date}`, 1));
+  travel.forEach(a => done.set(`travel|${a.date}`, 1));
+  entertainment.filter(a => a.status === "Watched" && a.date).forEach(a => done.set(`entertainment|${a.date}`, 1));
   const stats = progress(start, now, d => dayScore(d, done, targets) >= qualify,
     d => freezes.some(f => d >= f.start && d <= f.end));
-  return { targets, qualify, start, done, freezes, stats, now };
+  return { targets, qualify, start, done, manual, freezes, stats, now, artworks, travel, entertainment };
 }
 const Ctx = createContext<ReturnType<typeof derive> | null>(null);
 export function TrackerProvider({ children }: { children: ReactNode }) {
@@ -30,7 +35,8 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
       .catch(() => { /* already set */ });
     const timer = setInterval(() => setNow(today()), 60_000);
     const sub = liveQuery(async () => ({ settings: await db.settings.toArray(),
-      completions: await db.completions.toArray(), freezes: await db.freezes.toArray() }))
+      completions: await db.completions.toArray(), freezes: await db.freezes.toArray(),
+      artworks: await db.artworks.toArray(), travel: await db.travel.toArray(), entertainment: await db.entertainment.toArray() }))
       .subscribe({ next: setRaw, error: () => setFailed(true) });
     return () => { clearInterval(timer); sub.unsubscribe(); };
   }, []);

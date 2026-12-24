@@ -3,7 +3,10 @@ export type StudyTargets = { syllabusMinutes: number | null; skillMinutes: numbe
 type Setting = { key: string; value: unknown; updatedAt: string };
 export type Completion = { id: string; value: number }; // id = "taskId|YYYY-MM-DD", so no duplicates
 export type Freeze = { id?: number; start: string; end: string; reason: string };
-export const db = new Dexie("ahsp") as Dexie & {
+export type Kind = "artworks" | "travel" | "entertainment";
+export type Entry = { id?: number; date: string; title: string; topic?: string; count?: number; place?: string;
+  category?: string; status?: string; notes?: string; images: Blob[]; createdAt: string; updatedAt: string };
+export const db = new Dexie("ahsp") as Dexie & Record<Kind, EntityTable<Entry, "id">> & {
   settings: EntityTable<Setting, "key">;
   completions: EntityTable<Completion, "id">;
   freezes: EntityTable<Freeze, "id">;
@@ -21,6 +24,7 @@ db.version(3).stores({}).upgrade(async tx => {
     return (split[task] ?? []).map(part => ({ id: `${part}|${date}`, value }));
   }));
 });
+db.version(4).stores({ artworks: "++id", travel: "++id", entertainment: "++id" });
 export async function saveCompletion(id: string, value: number) {
   try {
     if (value) await db.completions.put({ id, value });

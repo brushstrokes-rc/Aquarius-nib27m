@@ -6,10 +6,10 @@ import { useSelectedDate } from "../hooks/useSelectedDate";
 import { useTracker } from "../hooks/useTracker";
 export default function Daily() {
   const { date } = useSelectedDate();
-  const { done, targets, now, start } = useTracker();
+  const { done, manual, targets, now, start } = useTracker();
   const ids = [...TASKS.map(t => t.id), REST_ID].map(id => `${id}|${date}`);
   const clearAll = async () => {
-    if (!window.confirm(`Clear all entries for ${date}?`)) return;
+    if (!window.confirm(`Clear all ticks for ${date}? Saved records are not deleted.`)) return;
     try { await db.completions.bulkDelete(ids); }
     catch { window.alert("Could not clear. Check browser storage."); }
   };
@@ -17,7 +17,7 @@ export default function Daily() {
     <div className="card">
       <div className="head">
         <h2>{dayScore(date, done, targets)} / 100</h2>
-        <button onClick={clearAll} disabled={!ids.some(id => done.has(id))}>Clear all</button>
+        <button onClick={clearAll} disabled={!ids.some(id => manual.has(id))}>Clear all</button>
       </div>
       {date > now && <p>You can't complete tasks for a future date.</p>}
       {date < start && <p>This date is before your tracking start, so it doesn't count for your streak.</p>}

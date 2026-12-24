@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { saveCompletion } from "../../database/database";
 import { entryFor, taskPoints } from "../../engine/scoring/score";
 import { REST_ID, type Task } from "../../engine/scoring/scoringConfig";
@@ -14,7 +15,7 @@ export default function TaskRow({ task, date }: { task: Task; date: string }) {
   return (
     <div className="task">
       <label>
-        {!task.target && <input type="checkbox" checked={!!entry || rest} disabled={locked || rest} onChange={e => save(e.target.checked ? 1 : 0)} />}
+        {!task.target && <input type="checkbox" checked={!!entry || rest} disabled={locked || rest || task.pillar === "activity"} onChange={e => save(e.target.checked ? 1 : 0)} />}
         {task.name}
         {rest && <small> (rest day)</small>}
         {entry && entry.date !== date && <small> (done on {entry.date})</small>}
@@ -26,6 +27,7 @@ export default function TaskRow({ task, date }: { task: Task; date: string }) {
           onBlur={e => e.target.validity.valid ? save(Number(e.target.value)) : e.target.reportValidity()} />
         {target ? ` / ${target} min` : " min (set target in Settings)"}
       </span>}
+      {task.pillar === "activity" && <Link to={`/activity/${task.id}`}>Add data</Link>}
       <b>{points} / {task.points}</b>
     </div>
   );

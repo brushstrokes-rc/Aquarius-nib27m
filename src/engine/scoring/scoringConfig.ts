@@ -33,9 +33,9 @@ export const TASKS = [
   part("Workout", "cardio", "Cardio", 0.25),
   part("External", "skincare", "Skincare", 0.5),
   part("External", "scalp", "Scalp care", 0.5),
-  t("study", "syllabus", "Syllabus study", 21, "day", "syllabus"),
+  t("study", "syllabus", "Syllabus or revision study", 21, "day", "syllabus"),
   t("study", "skill", "Skill study", 14, "day", "skill"),
   t("plan", "scope", "Scope", 10, "day", "scope"),
   t("plan", "explore", "Explore", 10, "day", "explore"),
 ];
-export type Targets = Record<NonNullable<Task["target"]>, number | null>;
+export type Targets = Record<NonNullable<Task["target"]>, number | null> & { modes?: { from: string; revision: boolean }[] };

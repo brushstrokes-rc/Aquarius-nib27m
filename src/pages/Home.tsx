@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import Card from "../components/common/Card";
-import { dayScore, taskPoints } from "../engine/scoring/score";
+import { dayScore, taskPoints, pointsFor } from "../engine/scoring/score";
 import { PILLARS, TASKS } from "../engine/scoring/scoringConfig";
 import { RANKS, rankIndex } from "../engine/streaks/streak";
 import { useSelectedDate } from "../hooks/useSelectedDate";
@@ -26,7 +26,7 @@ export default function Home() {
               <p><b>{p.name}</b>: {points} / {p.max} ({Math.round(points / p.max * 100)}%)</p>
               <progress aria-label={p.name} max={p.max} value={points} />
               <p>{TASKS.filter(t => t.pillar === p.id).map(t =>
-                `${taskPoints(t, date, done, targets) >= t.points ? "✓" : "○"} ${t.name}`).join(", ")}</p>
+                `${taskPoints(t, date, done, targets) >= pointsFor(t, date, targets) ? "✓" : "○"} ${t.name}`).join(", ")}</p>
             </div>
           );
         })}

@@ -8,13 +8,14 @@ import Health from "./pages/health/Health";
 import LogPage from "./pages/health/LogPage";
 import Study from "./pages/study/Study";
 import Subjects from "./pages/study/Subjects";
+import Plan from "./pages/plan/Plan";
 import Daily from "./pages/Daily";
 import Home from "./pages/Home";
 import { TrackerProvider } from "./hooks/useTracker";
 import Settings from "./pages/Settings";
 import { ThemeProvider } from "./themes/ThemeProvider";
 const LATER = [
-  ["plan", "Plan", 6], ["analytics", "Analytics", 7]] as const;
+  ["analytics", "Analytics", 7]] as const;
 export default function App() {
   return (
     <ThemeProvider><DateProvider><TrackerProvider><BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -28,6 +29,8 @@ export default function App() {
           <Route path="health/:kind" element={<LogPage />} />
           <Route path="study" element={<Study />} />
           <Route path="study/subjects" element={<Subjects />} />
+          <Route path="plan" element={<Plan />} />
+          <Route path="plan/:kind" element={<LogPage />} />
           <Route path="settings" element={<Settings />} />
           {LATER.map(([path, name, phase]) =>
             <Route key={path} path={path} element={<Card title={name}><p>This page is built in Phase {phase}.</p></Card>} />)}

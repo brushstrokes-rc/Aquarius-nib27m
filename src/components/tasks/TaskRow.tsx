@@ -4,7 +4,7 @@ import { entryFor, taskPoints, pointsFor } from "../../engine/scoring/score";
 import { REST_ID, type Task } from "../../engine/scoring/scoringConfig";
 import { useTracker } from "../../hooks/useTracker";
 const LINKS: Record<string, string> = { art: "/activity/art", travel: "/activity/travel", entertainment: "/activity/entertainment",
-  sleep: "/health/sleep", water: "/health/diet", protein: "/health/diet", muscle: "/health/workout", cardio: "/health/cardio", syllabus: "/study", skill: "/study" };
+  sleep: "/health/sleep", water: "/health/diet", protein: "/health/diet", muscle: "/health/workout", cardio: "/health/cardio", syllabus: "/study", skill: "/study", scope: "/plan/scope", explore: "/plan/explore" };
 export default function TaskRow({ task, date }: { task: Task; date: string }) {
   const { done, manual, targets, now } = useTracker();
   const entry = entryFor(task, date, done);

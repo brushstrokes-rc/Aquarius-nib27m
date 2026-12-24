@@ -11,6 +11,7 @@ export function ticksFromLog({ type, date, values: v, target }: Log): string[] {
   if (type === "sleep") return target && sleepMinutes(v) >= target * 60 ? [`sleep|${date}`] : [];
   if (type === "workout") return [`muscle|${date}`];
   if (type === "cardio") return [`cardio|${date}`];
+  if (type !== "diet") return []; // scope and explore are added up as minutes
   const out: string[] = [];
   if (Number(v.weight) && Number(v.protein) >= 2 * Number(v.weight)) out.push(`protein|${date}`);
   if (target && Number(v.water) >= target) out.push(`water|${date}`);

@@ -28,6 +28,10 @@ function derive({ settings, completions, freezes, artworks, travel, entertainmen
     const id = `${s.type === "Skill" ? "skill" : "syllabus"}|${s.date}`;
     minutes.set(id, (minutes.get(id) ?? 0) + s.minutes);
   });
+  logs.filter(l => l.type === "scope" || l.type === "explore").forEach(l => {
+    const id = `${l.type}|${l.date}`;
+    minutes.set(id, (minutes.get(id) ?? 0) + Number(l.values.minutes));
+  });
   minutes.forEach((value, id) => done.set(id, Math.max(value, done.get(id) ?? 0))); // never counted twice
   const stats = progress(start, now, d => dayScore(d, done, targets) >= qualify,
     d => freezes.some(f => d >= f.start && d <= f.end));

@@ -14,6 +14,8 @@ const FIELDS: Record<Log["type"], Field[]> = {
   workout: [["day", "Workout day", "select"], ["muscle", "Muscle group", "select", ["Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Other"]],
     ["kind", "Exercise type", "select", ["Compound", "Isolation"]]],
   cardio: [["activity", "Cardio activity", "text"], ["minutes", "Minutes", "number"], ["distance", "Distance in km (optional)", "number"]],
+  scope: [["topic", "Topic", "text"], ["minutes", "Minutes", "number"], ["notes", "Notes (optional)", "text"]],
+  explore: [["topic", "Topic", "text"], ["minutes", "Minutes", "number"], ["notes", "Notes (optional)", "text"], ["link", "Resource link (optional)", "url"]],
 };
 const SPLIT = "Legs + Chest, Back + Shoulder, Biceps + Triceps, Rest";
 const blank = { weight: "", reps: "" };
@@ -23,6 +25,7 @@ const describe = (l: Log) => {
   const v = l.values;
   if (l.type === "sleep") return `${v.bed} to ${v.wake}, ${Math.floor(sleepMinutes(v) / 60)}h ${sleepMinutes(v) % 60}m (target ${l.target}h). ${v.notes}`;
   if (l.type === "diet") return `${v.weight} kg, ${v.calories} kcal${v.maintenance ? ` of ${v.maintenance}` : ""}, protein ${v.protein} of ${2 * Number(v.weight)} g, carbs ${v.carbs} g, fats ${v.fats} g, water ${v.water} L`;
+  if (l.type === "scope" || l.type === "explore") return `${v.topic}, ${v.minutes} min. ${v.notes}`;
   if (l.type === "cardio") return `${v.activity}, ${v.minutes} min ${v.distance ? `, ${v.distance} km` : ""}`;
   return `${v.exercise} (${v.muscle}, ${v.kind}, ${v.day}): ${(l.sets ?? []).map(s => `${s.weight}kg x ${s.reps}`).join(", ")}. Reps ${(l.sets ?? []).reduce((a, s) => a + s.reps, 0)}, volume ${volume(l)} kg`;
 };
@@ -92,7 +95,7 @@ function Page({ type }: { type: Log["type"] }) {
             <label key={key}>{label}
               {kind === "select"
                 ? <select name={key} defaultValue={edit?.values[key]}>{(options ?? split.split(",").map(s => s.trim())).map(o => <option key={o}>{o}</option>)}</select>
-                : <input name={key} type={kind} step="any" min={kind === "number" ? 0 : undefined} required={key !== "notes" && key !== "distance"} defaultValue={edit?.values[key]} />}
+                : <input name={key} type={kind} step="any" min={kind === "number" ? 0 : undefined} required={!["notes", "distance", "link"].includes(key)} defaultValue={edit?.values[key]} />}
             </label>
           ))}
           {type === "workout" && <>
@@ -132,7 +135,7 @@ function Page({ type }: { type: Log["type"] }) {
         {!items.length && <p>No records yet. Add one with the form on this page.</p>}
         {items.map(l => (
           <div className="task" key={l.id}>
-            <span className="grow"><b>{l.date}</b><br /><small>{describe(l)}</small></span>
+            <span className="grow"><b>{l.date}</b><br /><small>{describe(l)}</small>{/^https?:\/\//.test(l.values.link ?? "") && <> <a href={l.values.link} target="_blank" rel="noreferrer">Open link</a></>}</span>
             <button onClick={() => { reset(l); window.scrollTo(0, 0); }}>Edit</button>
             <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button>
           </div>

@@ -6,7 +6,7 @@ export type Freeze = { id?: number; start: string; end: string; reason: string }
 export type Kind = "artworks" | "travel" | "entertainment";
 export type Entry = { id?: number; date: string; title: string; topic?: string; artType?: string; count?: number; place?: string;
   category?: string; status?: string; notes?: string; images: Blob[]; createdAt: string; updatedAt: string };
-export type Log = { id?: number; type: "sleep" | "diet" | "workout" | "cardio"; date: string; values: Record<string, string>;
+export type Log = { id?: number; type: "sleep" | "diet" | "workout" | "cardio" | "scope" | "explore"; date: string; values: Record<string, string>;
   sets?: { weight: number; reps: number }[]; target?: number; updatedAt: string };
 export type Subject = { id?: number; name: string; links: string[]; files: File[];
   units: { name: string; topics: { name: string; done?: boolean; practical?: boolean }[] }[] };

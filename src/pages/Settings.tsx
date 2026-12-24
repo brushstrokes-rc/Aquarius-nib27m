@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import DataManagement from "./DataManagement";
 import Card from "../components/common/Card";
 import { db, saveSetting } from "../database/database";
 import { useTracker } from "../hooks/useTracker";
@@ -56,6 +57,7 @@ export default function Settings() {
           <button onClick={() => window.confirm("Remove this freeze?") &&
             db.freezes.delete(x.id!).catch(() => setFreezeStatus("Could not remove."))}>Remove</button></p>)}
       </Card>
+      <DataManagement />
     </div>
   );
 }

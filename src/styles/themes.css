@@ -32,3 +32,8 @@ input[type=checkbox]{accent-color:var(--accent);width:1.1rem;height:1.1rem}
 .badge{width:130px;margin:0 auto}.badge svg{width:100%;overflow:visible}
 @media(max-width:700px){main{padding:.6rem}.card{padding:.9rem}.topbar h1{flex-basis:70%}button,select{min-height:40px}table{font-size:.85rem}
   .sidebar.open{box-shadow:0 0 0 100vmax #0009}}
+/* stop wide tables, charts and file inputs from stretching the page on phones */
+input,select,textarea{max-width:100%;min-width:0}
+.card label{grid-template-columns:minmax(0,1fr)}
+main,.shell>div,figure{min-width:0}
+@media(max-width:700px){.shell{grid-template-columns:minmax(0,1fr)}}

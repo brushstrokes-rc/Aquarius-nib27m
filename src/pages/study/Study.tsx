@@ -79,7 +79,7 @@ export default function Study() {
           <div className="task" key={s.id}>
             <span className="grow"><b>{s.subject}</b>, {s.minutes} min<br />
               <small>{[s.date, s.type, s.unit, s.topic, s.notes].filter(Boolean).join(", ")}</small></span>
-            <button onClick={() => { setForm({ ...s, minutes: String(s.minutes) }); setId(s.id); window.scrollTo(0, 0); }}>Edit</button>
+            <button onClick={() => { setForm({ ...s, minutes: String(s.minutes) }); setId(s.id); setStatus(""); window.scrollTo(0, 0); }}>Edit</button>
             <button onClick={() => window.confirm("Delete this session?") && db.sessions.delete(s.id!).catch(fail)}>Delete</button>
           </div>
         ))}

@@ -23,3 +23,9 @@ main{padding:1rem;max-width:900px}
 .activity{background:var(--activity)}.health{background:var(--health)}.study{background:var(--study)}.plan{background:var(--plan)}
 .menu{display:none}
 @media(max-width:700px){.shell{grid-template-columns:1fr}.menu{display:block}.sidebar{display:none;position:fixed;inset:0 30% 0 0;z-index:2}.sidebar.open{display:flex}}
+.stack{display:grid;gap:1rem}
+progress{width:100%;accent-color:var(--accent)}
+summary{padding:.6rem;border-radius:6px;margin-top:.6rem;cursor:pointer;font-weight:700}
+.task{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.task label{flex:1;display:flex;gap:.5rem;align-items:center;margin:0;max-width:none}
+.task input[type=number]{width:5.5rem}

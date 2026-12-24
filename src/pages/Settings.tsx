@@ -1,36 +1,61 @@
-import { useEffect, useState } from "react";
+import { useState, type FormEvent } from "react";
 import Card from "../components/common/Card";
-import { getSetting, saveSetting, type StudyTargets } from "../database/database";
+import { db, saveSetting } from "../database/database";
+import { useTracker } from "../hooks/useTracker";
 export default function Settings() {
-  const [form, setForm] = useState({ syllabusMinutes: "", skillMinutes: "" });
-  const [status, setStatus] = useState("Loading…");
-  useEffect(() => {
-    getSetting<StudyTargets>("studyTargets").then(t => {
-      setForm({ syllabusMinutes: String(t?.syllabusMinutes ?? ""), skillMinutes: String(t?.skillMinutes ?? "") });
-      setStatus("");
-    }).catch(() => setStatus("Could not read saved settings."));
-  }, []);
-  const save = async () => {
-    const values = Object.values(form).map(v => (v === "" ? null : Number(v)));
-    if (values.some(v => v !== null && (!Number.isInteger(v) || v < 1 || v > 1440)))
-      return setStatus("Use whole minutes from 1 to 1440.");
+  const { targets, qualify, start, freezes, now } = useTracker();
+  const [status, setStatus] = useState("");
+  const [freezeStatus, setFreezeStatus] = useState("");
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const num = (k: string) => (f.get(k) ? Number(f.get(k)) : null);
     try {
-      await saveSetting("studyTargets", { syllabusMinutes: values[0], skillMinutes: values[1] });
+      await db.transaction("rw", db.settings, async () => {
+        await saveSetting("studyTargets", { syllabusMinutes: num("syllabus"), skillMinutes: num("skill") });
+        await saveSetting("planTargets", { scope: num("scope"), explore: num("explore") });
+        await saveSetting("qualifyingScore", num("qualify"));
+        await saveSetting("trackingStart", f.get("start"));
+      });
       setStatus("Saved");
-    } catch { setStatus("Could not save. Check browser storage."); }
+    } catch { setStatus("Could not save."); }
   };
-  const field = (key: keyof typeof form, label: string) => (
-    <label>{label}
-      <input type="number" min={1} max={1440} value={form[key]} disabled={status === "Loading…"}
-        onChange={e => { setForm({ ...form, [key]: e.target.value }); setStatus(""); }} />
-    </label>
-  );
+  const addFreeze = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget, f = new FormData(form);
+    const from = String(f.get("from")), end = String(f.get("end")), reason = String(f.get("reason")).trim();
+    if (end < from) return setFreezeStatus("End date is before start date.");
+    if (freezes.some(x => from <= x.end && end >= x.start)) return setFreezeStatus("This overlaps another freeze.");
+    try { await db.freezes.add({ start: from, end, reason }); form.reset(); setFreezeStatus("Freeze added"); }
+    catch { setFreezeStatus("Could not save."); }
+  };
+  const field = (name: string, label: string, value: number | null, max = 1440, required = true) =>
+    <label>{label}<input name={name} type="number" min={1} max={max} required={required} defaultValue={value ?? ""} /></label>;
   return (
-    <Card title="Daily study targets">
-      {field("syllabusMinutes", "Syllabus minutes")}
-      {field("skillMinutes", "Skill minutes")}
-      <button onClick={save} disabled={status === "Loading…"}>Save targets</button>
-      <p role="status">{status}</p>
-    </Card>
+    <div className="stack">
+      <Card title="Targets">
+        <form onSubmit={save} onChange={() => setStatus("")}>
+          {field("syllabus", "Syllabus minutes", targets.syllabus, 1440, false)}
+          {field("skill", "Skill minutes", targets.skill, 1440, false)}
+          {field("scope", "Scope minutes", targets.scope)}
+          {field("explore", "Explore minutes", targets.explore)}
+          {field("qualify", "Score needed for a streak day", qualify, 100)}
+          <label>Tracking start date<input name="start" type="date" required max={now} defaultValue={start} /></label>
+          <p>Changes also recalculate past days.</p>
+          <button>Save settings</button> <span role="status">{status}</span>
+        </form>
+      </Card>
+      <Card title="Freeze days">
+        <form onSubmit={addFreeze}>
+          <label>From<input name="from" type="date" required /></label>
+          <label>To<input name="end" type="date" required /></label>
+          <label>Reason<input name="reason" required /></label>
+          <button>Add freeze</button> <span role="status">{freezeStatus}</span>
+        </form>
+        {freezes.map(x => <p key={x.id}>{x.start} to {x.end}: {x.reason}{" "}
+          <button onClick={() => window.confirm("Remove this freeze?") &&
+            db.freezes.delete(x.id!).catch(() => setFreezeStatus("Could not remove."))}>Remove</button></p>)}
+      </Card>
+    </div>
   );
 }

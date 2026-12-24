@@ -3,10 +3,13 @@ import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { THEMES, useTheme } from "../../themes/ThemeProvider";
 import { addDays, today } from "../../utils/dates";
 import { NAV } from "./Sidebar";
+import { useTracker } from "../../hooks/useTracker";
+import { RANKS, rankIndex } from "../../engine/streaks/streak";
 export default function Topbar({ toggle }: { toggle: () => void }) {
   const { pathname } = useLocation();
   const { date, setDate } = useSelectedDate();
   const { theme, setTheme } = useTheme();
+  const { stats } = useTracker();
   const title = NAV.find(([p]) => p === pathname)?.[1] ?? "AHSP";
   return (
     <header className="topbar">
@@ -19,7 +22,7 @@ export default function Topbar({ toggle }: { toggle: () => void }) {
       <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)}>
         {THEMES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
-      <span>Unranked</span>
+      <span>{RANKS[rankIndex(stats.streak)][1]}</span>
     </header>
   );
 }

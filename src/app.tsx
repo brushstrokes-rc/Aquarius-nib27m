@@ -4,12 +4,14 @@ import Card from "./components/common/Card";
 import { DateProvider } from "./hooks/useSelectedDate";
 import Activity from "./pages/activity/Activity";
 import Records from "./pages/activity/Records";
+import Health from "./pages/health/Health";
+import LogPage from "./pages/health/LogPage";
 import Daily from "./pages/Daily";
 import Home from "./pages/Home";
 import { TrackerProvider } from "./hooks/useTracker";
 import Settings from "./pages/Settings";
 import { ThemeProvider } from "./themes/ThemeProvider";
-const LATER = [["health", "Health", 4],
+const LATER = [
   ["study", "Study", 5], ["plan", "Plan", 6], ["analytics", "Analytics", 7]] as const;
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
           <Route path="daily" element={<Daily />} />
           <Route path="activity" element={<Activity />} />
           <Route path="activity/:kind" element={<Records />} />
+          <Route path="health" element={<Health />} />
+          <Route path="health/:kind" element={<LogPage />} />
           <Route path="settings" element={<Settings />} />
           {LATER.map(([path, name, phase]) =>
             <Route key={path} path={path} element={<Card title={name}><p>This page is built in Phase {phase}.</p></Card>} />)}

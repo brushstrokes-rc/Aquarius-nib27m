@@ -3,6 +3,8 @@ import { saveCompletion } from "../../database/database";
 import { entryFor, taskPoints } from "../../engine/scoring/score";
 import { REST_ID, type Task } from "../../engine/scoring/scoringConfig";
 import { useTracker } from "../../hooks/useTracker";
+const LINKS: Record<string, string> = { art: "/activity/art", travel: "/activity/travel", entertainment: "/activity/entertainment",
+  sleep: "/health/sleep", water: "/health/diet", protein: "/health/diet", muscle: "/health/workout", cardio: "/health/cardio" };
 export default function TaskRow({ task, date }: { task: Task; date: string }) {
   const { done, manual, targets, now } = useTracker();
   const entry = entryFor(task, date, done);
@@ -28,7 +30,7 @@ export default function TaskRow({ task, date }: { task: Task; date: string }) {
           onBlur={e => e.target.validity.valid ? save(Number(e.target.value)) : e.target.reportValidity()} />
         {target ? ` / ${target} min` : " min (set target in Settings)"}
       </span>}
-      {task.pillar === "activity" && <Link to={`/activity/${task.id}`}>Add data</Link>}
+      {LINKS[task.id] && <Link to={LINKS[task.id]}>Add data</Link>}
       <b>{points} / {task.points}</b>
     </div>
   );

@@ -6,7 +6,10 @@ export type Freeze = { id?: number; start: string; end: string; reason: string }
 export type Kind = "artworks" | "travel" | "entertainment";
 export type Entry = { id?: number; date: string; title: string; topic?: string; artType?: string; count?: number; place?: string;
   category?: string; status?: string; notes?: string; images: Blob[]; createdAt: string; updatedAt: string };
+export type Log = { id?: number; type: "sleep" | "diet" | "workout" | "cardio"; date: string; values: Record<string, string>;
+  sets?: { weight: number; reps: number }[]; target?: number; updatedAt: string };
 export const db = new Dexie("ahsp") as Dexie & Record<Kind, EntityTable<Entry, "id">> & {
+  logs: EntityTable<Log, "id">;
   settings: EntityTable<Setting, "key">;
   completions: EntityTable<Completion, "id">;
   freezes: EntityTable<Freeze, "id">;
@@ -25,6 +28,7 @@ db.version(3).stores({}).upgrade(async tx => {
   }));
 });
 db.version(4).stores({ artworks: "++id", travel: "++id", entertainment: "++id" });
+db.version(5).stores({ logs: "++id" });
 export async function saveCompletion(id: string, value: number) {
   try {
     if (value) await db.completions.put({ id, value });

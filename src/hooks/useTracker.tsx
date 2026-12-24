@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { liveQuery } from "dexie";
-import { db, type Completion, type Entry, type Freeze, type Kind, type StudyTargets } from "../database/database";
+import { db, type Completion, type Entry, type Freeze, type Kind, type Log, type StudyTargets } from "../database/database";
+import { ticksFromLog } from "../engine/scoring/fromLogs";
 import { dayScore } from "../engine/scoring/score";
 import type { Targets } from "../engine/scoring/scoringConfig";
 import { progress } from "../engine/streaks/streak";
 import { today } from "../utils/dates";
 
-type Raw = { settings: { key: string; value: unknown }[]; completions: Completion[]; freezes: Freeze[] } & Record<Kind, Entry[]>;
-function derive({ settings, completions, freezes, artworks, travel, entertainment }: Raw, now: string) {
+type Raw = { settings: { key: string; value: unknown }[]; completions: Completion[]; freezes: Freeze[] } & Record<Kind, Entry[]> & { logs: Log[] };
+function derive({ settings, completions, freezes, artworks, travel, entertainment, logs }: Raw, now: string) {
   const get = <T,>(key: string) => settings.find(s => s.key === key)?.value as T | undefined;
   const study = get<StudyTargets>("studyTargets");
   const plan = get<{ scope: number; explore: number }>("planTargets");
@@ -21,9 +22,10 @@ function derive({ settings, completions, freezes, artworks, travel, entertainmen
   artworks.forEach(a => done.set(`art|${a.date}`, 1));
   travel.forEach(a => done.set(`travel|${a.date}`, 1));
   entertainment.filter(a => a.status === "Watched" && a.date).forEach(a => done.set(`entertainment|${a.date}`, 1));
+  logs.flatMap(ticksFromLog).forEach(id => done.set(id, 1));
   const stats = progress(start, now, d => dayScore(d, done, targets) >= qualify,
     d => freezes.some(f => d >= f.start && d <= f.end));
-  return { targets, qualify, start, done, manual, freezes, stats, now, artworks, travel, entertainment };
+  return { targets, qualify, start, done, manual, freezes, stats, now, artworks, travel, entertainment, logs, get };
 }
 const Ctx = createContext<ReturnType<typeof derive> | null>(null);
 export function TrackerProvider({ children }: { children: ReactNode }) {
@@ -36,7 +38,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(() => setNow(today()), 60_000);
     const sub = liveQuery(async () => ({ settings: await db.settings.toArray(),
       completions: await db.completions.toArray(), freezes: await db.freezes.toArray(),
-      artworks: await db.artworks.toArray(), travel: await db.travel.toArray(), entertainment: await db.entertainment.toArray() }))
+      artworks: await db.artworks.toArray(), travel: await db.travel.toArray(), entertainment: await db.entertainment.toArray(), logs: await db.logs.toArray() }))
       .subscribe({ next: setRaw, error: () => setFailed(true) });
     return () => { clearInterval(timer); sub.unsubscribe(); };
   }, []);

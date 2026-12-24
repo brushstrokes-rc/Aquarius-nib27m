@@ -34,3 +34,14 @@ summary{padding:.6rem;border-radius:6px;margin-top:.6rem;cursor:pointer;font-wei
 .grow{flex:1;min-width:10rem}
 .thumb{width:72px;height:72px;object-fit:cover;border-radius:6px;margin:4px 4px 0 0}
 textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem}
+.card{min-width:0}
+figure{margin:1rem 0}figure svg{width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}
+button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;width:max-content}
+.heat button{padding:0;border:0;border-radius:3px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin:1rem 0}
+.boxes div,.cell{display:flex;flex-direction:column;text-align:center;min-width:90px}
+.boxes div{border:1px solid var(--line);border-radius:6px;padding:.5rem}
+.boxes small,.cell small{align-self:flex-end}

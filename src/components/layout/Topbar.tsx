@@ -2,6 +2,7 @@ import { useLocation } from "react-router-dom";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { THEMES, useTheme } from "../../themes/ThemeProvider";
 import { addDays, today } from "../../utils/dates";
+import DatePicker from "../calendar/DatePicker";
 import { NAV } from "./Sidebar";
 import { useTracker } from "../../hooks/useTracker";
 import { RANKS, rankIndex } from "../../engine/streaks/streak";
@@ -16,7 +17,7 @@ export default function Topbar({ toggle }: { toggle: () => void }) {
       <button className="menu" onClick={toggle} aria-label="Toggle menu">☰</button>
       <h1>{title}</h1>
       <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">‹</button>
-      <input type="date" aria-label="Selected date" value={date} onChange={e => e.target.value && setDate(e.target.value)} />
+      <DatePicker />
       <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day">›</button>
       <button onClick={() => setDate(today())}>Today</button>
       <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)}>

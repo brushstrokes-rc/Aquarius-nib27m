@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./app";
 import "./styles/globals.css";
 import "./styles/themes.css";
+import "./styles/home.css";
 
 ReactDOM.createRoot(
   document.getElementById("root")!

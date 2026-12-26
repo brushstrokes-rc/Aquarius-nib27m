@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import ArtShowcase from "../../components/activity/ArtShowcase";
 import Card from "../../components/common/Card";
 import Thumb from "../../components/common/Thumb";
 import { db, type Entry } from "../../database/database";
@@ -8,20 +9,30 @@ import { useTracker } from "../../hooks/useTracker";
 import { addDays } from "../../utils/dates";
 import { CONFIG } from "./config";
 
-function Page({ kind }: { kind: string }) {
+function Page({ kind, adding }: { kind: string; adding: boolean }) {
   const cfg = CONFIG[kind];
   const data = useTracker();
   const { now } = data;
   const { date } = useSelectedDate();
   const items = [...data[cfg.table]].sort((a, b) => b.date.localeCompare(a.date));
-  const [editing, setEditing] = useState<Partial<Entry>>();
-  const [round, setRound] = useState(0);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [editing] = useState<Partial<Entry> | undefined>(() => {
+    const found = items.find(i => i.id === Number(params.get("edit")));
+    return found && params.has("watched") ? { ...found, status: "Watched", date: now } : found;
+  });
   const [picked, setPicked] = useState<File[]>([]);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [month, setMonth] = useState("");
+  const monthKey = `ahsp-month-${kind}`;
+  const [month, setMonthState] = useState(() => { try { return localStorage.getItem(monthKey) ?? ""; } catch { return ""; } });
+  const setMonth = (value: string) => {
+    setMonthState(value);
+    try { localStorage.setItem(monthKey, value); } catch { /* filter just won't persist */ }
+  };
   const [choice, setChoice] = useState("");
-  const reset = (next?: Partial<Entry>) => { setEditing(next); setPicked([]); setRound(r => r + 1); };
+  const back = `/activity/${kind}`;
+  const open = (query = "") => { navigate(`${back}/add${query}`); window.scrollTo(0, 0); };
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,14 +48,15 @@ function Page({ kind }: { kind: string }) {
     try {
       await db[cfg.table].put({ ...editing, ...values, title: values.title || values.topic || values.place, date: values.date,
         count: values.count ? Number(values.count) : undefined, images, createdAt: editing?.createdAt ?? stamp, updatedAt: stamp });
-      reset();
-      setStatus("Saved");
+      // keep the new record visible if a month filter is on
+      if (month && values.date) setMonth(values.date.slice(0, 7));
+      navigate(back);
     } catch { setStatus("Could not save. Browser storage may be full."); }
     setBusy(false);
   };
   const remove = async (id: number) => {
     if (!window.confirm("Delete this record?")) return;
-    try { await db[cfg.table].delete(id); if (editing?.id === id) reset(); }
+    try { await db[cfg.table].delete(id); }
     catch { setStatus("Could not delete."); }
   };
 
@@ -53,12 +65,11 @@ function Page({ kind }: { kind: string }) {
   const shown = items.filter(i => (!month || i.date.startsWith(month)) && (!filter || !choice || i[filter] === choice));
   const last = items.find(i => i.date && i.date <= date && (kind !== "entertainment" || i.status === "Watched"));
   const left = last ? Math.round((Date.parse(addDays(last.date, 14)) - Date.parse(date)) / 86_400_000) : -1;
-  return (
+  if (adding) return (
     <div className="stack">
+      <div><Link className="action" to={back}>‹ Back to {cfg.name}</Link></div>
       <Card title={editing?.id ? `Edit ${cfg.name}` : `Add ${cfg.name}`}>
-        {kind === "entertainment" && <p>{left >= 0 ? `Cycle done until ${addDays(last!.date, 14)} (${left} days left after this date).` : "Cycle pending: mark a title as Watched."}</p>}
-        {kind === "travel" && <p>{items.some(i => i.date.slice(0, 7) === date.slice(0, 7)) ? "This month is done." : "No travel yet this month."}</p>}
-        <form key={round} onSubmit={save} onChange={() => setStatus("")}>
+        <form onSubmit={save} onChange={() => setStatus("")}>
           {cfg.fields.map(([key, label, type, required, options]) => {
             const value = String(editing?.[key] ?? (key === "date" && kind !== "entertainment" ? (date > now ? now : date) : ""));
             return (
@@ -73,25 +84,34 @@ function Page({ kind }: { kind: string }) {
             <label>{cfg.images}<input type="file" accept="image/*" multiple onChange={e => setPicked([...(e.target.files ?? [])])} /></label>
             <div>{(picked.length ? picked : editing?.images ?? []).map((b, i) => <Thumb key={i} blob={b} />)}</div>
           </>}
-          <button disabled={busy}>Save</button> {editing && <button type="button" onClick={() => reset()}>Cancel</button>}
+          <button disabled={busy}>Save</button> <button type="button" onClick={() => navigate(back)}>Cancel</button>
           <span role="status"> {status}</span>
         </form>
       </Card>
+    </div>
+  );
+  return (
+    <div className="stack">
+      <div><Link className="action primary" to={`${back}/add`}>+ Add {cfg.name}</Link></div>
       <Card title={`${cfg.name} records`}>
+        {kind === "entertainment" && <p>{left >= 0 ? `Cycle done until ${addDays(last!.date, 14)} (${left} days left after this date).` : "Cycle pending: mark a title as Watched."}</p>}
+        {kind === "travel" && <p>{items.some(i => i.date.slice(0, 7) === date.slice(0, 7)) ? "This month is done." : "No travel yet this month."}</p>}
+        <span role="status">{status}</span>
         <label>Month<input type="month" value={month} onChange={e => setMonth(e.target.value)} /></label>
         {filter && <label>{filter === "topic" ? "Topic" : "Status"}
           <select value={choice} onChange={e => setChoice(e.target.value)}>
             <option value="">All</option>{choices.map(c => <option key={c}>{c}</option>)}
           </select></label>}
-        {!shown.length && <p>No records to show. Add one with the form on this page.</p>}
+        {filter === "topic" && choice && <ArtShowcase key={`${choice}|${month}`} items={shown} />}
+        {!shown.length && <p>No records to show. {month ? "Clear the month filter or add one." : `Use the Add ${cfg.name} button above.`}</p>}
         {shown.map(i => (
           <div className="task" key={i.id}>
             <span className="grow"><b>{i.title}</b><br />
               <small>{[i.date, i.artType, i.place, i.category, i.status].filter(Boolean).join(", ")}</small>
               {cfg.images && i.images.map((b, n) => <Thumb key={n} blob={b} />)}
             </span>
-            {i.status && i.status !== "Watched" && <button onClick={() => reset({ ...i, status: "Watched", date: now })}>Mark watched</button>}
-            <button onClick={() => { reset(i); window.scrollTo(0, 0); }}>Edit</button>
+            {i.status && i.status !== "Watched" && <button onClick={() => open(`?edit=${i.id}&watched=1`)}>Mark watched</button>}
+            <button onClick={() => open(`?edit=${i.id}`)}>Edit</button>
             <button onClick={() => remove(i.id!)}>Delete</button>
           </div>
         ))}
@@ -99,7 +119,8 @@ function Page({ kind }: { kind: string }) {
     </div>
   );
 }
-export default function Records() {
+export default function Records({ adding = false }: { adding?: boolean }) {
   const { kind = "" } = useParams();
-  return CONFIG[kind] ? <Page key={kind} kind={kind} /> : <Navigate to="/activity" replace />;
+  const { search } = useLocation();
+  return CONFIG[kind] ? <Page key={`${kind}|${adding}|${search}`} kind={kind} adding={adding} /> : <Navigate to="/activity" replace />;
 }

@@ -45,3 +45,13 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .boxes div,.cell{display:flex;flex-direction:column;text-align:center;min-width:90px}
 .boxes div{border:1px solid var(--line);border-radius:6px;padding:.5rem}
 .boxes small,.cell small{align-self:flex-end}
+
+.action{display:inline-block;padding:.5rem .9rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);text-decoration:none}
+.action.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:700}
+.showcase{margin:1rem 0}
+.art-one{max-width:34rem;margin:0 auto}
+.art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(16rem,100%),1fr));gap:1rem;align-items:start}
+.art-card{margin:0;padding:.6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.art-card img{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain}
+.art-card figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding-top:.5rem}
+.art-controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}

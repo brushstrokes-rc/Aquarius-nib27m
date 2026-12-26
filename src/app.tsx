@@ -23,6 +23,7 @@ export default function App() {
           <Route path="daily" element={<Daily />} />
           <Route path="activity" element={<Activity />} />
           <Route path="activity/:kind" element={<Records />} />
+          <Route path="activity/:kind/add" element={<Records adding />} />
           <Route path="health" element={<Health />} />
           <Route path="health/:kind" element={<LogPage />} />
           <Route path="study" element={<Study />} />

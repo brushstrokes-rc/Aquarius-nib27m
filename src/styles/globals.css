@@ -73,3 +73,4 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .actions{display:flex;gap:.3rem;margin-top:.3rem}
 .actions button{padding:.15rem .5rem;font-size:.85rem}
 @media(max-width:700px){.map li{flex-direction:column}.map ul{margin-left:.5rem}.map ul::before{display:none}}
+.records td:first-child,.records td:last-child{white-space:nowrap}

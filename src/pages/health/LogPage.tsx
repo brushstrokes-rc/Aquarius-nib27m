@@ -75,21 +75,9 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
     navigator.clipboard?.writeText(text).catch(() => {}); // backup if the link does not prefill
     window.open(`https://chatgpt.com/?q=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
-  const latest = items[0]?.values;
-  const week = items.slice(0, 7);
-  const average = week.length ? Math.round(week.reduce((a, l) => a + Number(l.values.calories), 0) / week.length) : 0;
   const hours = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
-  const stats: [string, string][] = !latest ? [] : type === "diet"
-      ? [["Weight", `${latest.weight} kg`], ["Calories", latest.calories], ["Protein", `${latest.protein} g`], ["Average calories", String(average)]]
-      : [];
-
   return (
     <div className="stack">
-      {mode === "dashboard" && stats.length > 0 && (
-        <Card title="Diet dashboard">
-          <div className="boxes">{stats.map(([label, value]) => <div key={label}>{label}<b>{value}</b></div>)}</div>
-        </Card>
-      )}
       {mode !== "dashboard" && <Card title={`${edit ? "Edit" : "Add"} ${type}`}>
         {type === "sleep" && setting("sleepHours", "Sleep target (hours)", sleepTarget, "number")}
         <form key={round} onSubmit={save} onChange={() => setStatus("")}>
@@ -119,25 +107,27 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
             : <p>Calculate maintenance calories to use ChatGPT.</p>}
         </Card>
       )}
-      {mode === "dashboard" && type === "sleep" && <Card title="Sleep dashboard">
-        {!items.length ? <p>No records yet.</p> : <div className="scroll"><table>
-          <thead><tr><th>Date</th><th>Bedtime</th><th>Wake-up</th><th>Hours</th><th>Target</th><th>Actions</th></tr></thead>
+      {mode === "dashboard" && <Card title={type === "sleep" ? "Sleep dashboard" : "Diet dashboard"}>
+        {!items.length ? <p>No records yet.</p> : <div className="scroll"><table className="records">
+          <thead><tr>{(type === "sleep" ? ["Date", "Bedtime", "Wake-up", "Hours", "Target"]
+            : ["Date", "Weight (kg)", "Calories", "Maintenance", "Protein (g)", "Protein target (g)", "Carbs (g)", "Fats (g)"]
+          ).map(h => <th key={h}>{h}</th>)}<th>Actions</th></tr></thead>
           <tbody>{items.map(l => (
             <tr key={l.id}>
-              <td>{l.date}</td><td>{l.values.bed}</td><td>{l.values.wake}</td><td>{hours(sleepMinutes(l.values))}</td><td>{l.target}h</td>
-              <td><Link to={`/health/sleep/add?id=${l.id}`}>Edit</Link> <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button></td>
+              {(type === "sleep" ? [l.date, l.values.bed, l.values.wake, hours(sleepMinutes(l.values)), `${l.target}h`]
+                : [l.date, l.values.weight, l.values.calories, l.values.maintenance || "-", l.values.protein, 2 * Number(l.values.weight), l.values.carbs, l.values.fats]
+              ).map((v, i) => <td key={i}>{v}</td>)}
+              <td><Link to={`/health/${type}/add?id=${l.id}`}>Edit</Link> <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button></td>
             </tr>
           ))}</tbody>
         </table></div>}
       </Card>}
-      {mode !== "add" && !(mode === "dashboard" && type === "sleep") && <Card title="History">
+      {mode === "both" && <Card title="History">
         {!items.length && <p>No records yet.</p>}
         {items.map(l => (
           <div className="task" key={l.id}>
             <span className="grow"><b>{l.date}</b><br /><small>{describe(l)}</small>{/^https?:\/\//.test(l.values.link ?? "") && <> <a href={l.values.link} target="_blank" rel="noreferrer">Open link</a></>}</span>
-            {mode === "dashboard"
-              ? <Link to={`/health/${type}/add?id=${l.id}`}>Edit</Link>
-              : <button onClick={() => { reset(l); window.scrollTo(0, 0); }}>Edit</button>}
+            <button onClick={() => { reset(l); window.scrollTo(0, 0); }}>Edit</button>
             <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button>
           </div>
         ))}

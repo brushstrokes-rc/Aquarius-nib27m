@@ -74,3 +74,7 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .actions button{padding:.15rem .5rem;font-size:.85rem}
 @media(max-width:700px){.map li{flex-direction:column}.map ul{margin-left:.5rem}.map ul::before{display:none}}
 .records td:first-child,.records td:last-child{white-space:nowrap}
+.inline{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0;max-width:none}
+.inline input,.inline select{width:auto;margin:0}
+.inline label{display:flex;gap:.3rem;align-items:center;margin:0}
+.thumbs{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end}

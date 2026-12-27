@@ -9,7 +9,7 @@ export type Entry = { id?: number; date: string; title: string; topic?: string; 
 export type Log = { id?: number; type: "sleep" | "diet" | "workout" | "cardio" | "scope" | "explore"; date: string; values: Record<string, string>;
   sets?: { weight: number; reps: number }[]; target?: number; updatedAt: string };
 export type Exercise = { id?: number; muscle: string; name: string; kind: "Isolated" | "Compound"; image: Blob };
-export type Subject = { id?: number; name: string; links: string[]; files: File[];
+export type Subject = { id?: number; name: string; links: string[]; files: File[]; pyqs?: { year: number; file: File }[];
   units: { name: string; topics: { name: string; done?: boolean; practical?: boolean }[] }[] };
 export type Session = { id?: number; date: string; type: "Syllabus" | "Revision" | "Skill"; subject: string;
   unit: string; topic: string; minutes: number; notes: string };

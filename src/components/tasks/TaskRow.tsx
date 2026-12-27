@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { saveCompletion } from "../../database/database";
-import { entryFor, taskPoints, pointsFor } from "../../engine/scoring/score";
+import { entryFor, taskPoints } from "../../engine/scoring/score";
 import { REST_ID, type Task } from "../../engine/scoring/scoringConfig";
 import { useTracker } from "../../hooks/useTracker";
 export const LINKS: Record<string, string> = { art: "/activity/art", travel: "/activity/travel", entertainment: "/activity/entertainment",
@@ -34,7 +34,7 @@ export default function TaskRow({ task, date }: { task: Task; date: string }) {
         {target ? ` / ${target} min` : " min (set target in Settings)"}
       </span>}
       {LINKS[task.id] && <Link to={LINKS[task.id]}>Add data</Link>}
-      <b>{points} / {pointsFor(task, date, targets)}</b>
+      <b>{points} / {task.points}</b>
     </div>
   );
 }

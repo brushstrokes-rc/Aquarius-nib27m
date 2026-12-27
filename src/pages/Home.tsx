@@ -5,7 +5,7 @@ import Card from "../components/common/Card";
 import Gem from "../components/home/Gem";
 import { LINKS } from "../components/tasks/TaskRow";
 import { dayState } from "../engine/scoring/dayState";
-import { dayScore, pointsFor, taskPoints } from "../engine/scoring/score";
+import { dayScore, taskPoints } from "../engine/scoring/score";
 import { PILLARS, TASKS } from "../engine/scoring/scoringConfig";
 import { RANKS, rankIndex } from "../engine/streaks/streak";
 import { useSelectedDate } from "../hooks/useSelectedDate";
@@ -17,7 +17,7 @@ export default function Home() {
   const { done, targets, stats, now, start } = data;
   const { date } = useSelectedDate();
   const grade = rankIndex(stats.streak), next = RANKS[grade + 1];
-  const pendingOn = (d: string) => TASKS.filter(t => taskPoints(t, d, done, targets) < pointsFor(t, d, targets));
+  const pendingOn = (d: string) => TASKS.filter(t => taskPoints(t, d, done, targets) < t.points);
   const pending = pendingOn(date);
   const days = Array.from({ length: 14 }, (_, i) => addDays(date, i - 13));
   const value = (d: string, pillar?: (typeof PILLARS)[number]["id"]) => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, pillar));
@@ -33,7 +33,7 @@ export default function Home() {
       </section>
       <Card title={pending.length ? `${pending.length} tasks left` : "All tasks done"}>
         {(!targets.syllabus || !targets.skill) && <p><Link to="/settings">Set your study minutes</Link> so study can score.</p>}
-        <div className="pending">{pending.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name}<small>+{Math.round((pointsFor(t, date, targets) - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}</div>
+        <div className="pending">{pending.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}</div>
         <p><Link to="/daily">Open daily tasks</Link></p>
       </Card>
       <Card title={`${dayScore(date, done, targets)} / 100 points`}>

@@ -1,17 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Card from "../../components/common/Card";
-import { db, saveSetting, type Session } from "../../database/database";
-import { isRevision } from "../../engine/scoring/score";
+import { db, type Session } from "../../database/database";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
+import Sources from "./Sources";
 
 export default function Study() {
-  const { subjects, sessions, targets, now, get } = useTracker();
+  const { subjects, sessions, now, get } = useTracker();
   const { date } = useSelectedDate();
-  const revision = isRevision(now, targets);
   const skills = get<string[]>("skills") ?? [];
-  const empty = { date: date > now ? now : date, type: (revision ? "Revision" : "Syllabus") as Session["type"],
+  const empty = { date: date > now ? now : date, type: "Syllabus" as Session["type"],
     subject: "", unit: "", topic: "", minutes: "", notes: "" };
   const [form, setForm] = useState(empty);
   const [id, setId] = useState<number>();
@@ -34,11 +33,6 @@ export default function Study() {
     } catch { fail(); }
     setBusy(false);
   };
-  const changeMode = () => {
-    const modes = (targets.modes ?? []).filter(m => m.from !== now);
-    saveSetting("studyModes", [...modes, { from: now, revision: !revision }]).catch(fail);
-    set({ type: revision ? "Syllabus" : "Revision" });
-  };
   const select = (label: string, value: string, options: string[], change: (v: string) => void, required: boolean) => (
     <label>{label}<select value={value} required={required} onChange={e => change(e.target.value)}>
       <option value="">Choose</option>
@@ -49,20 +43,20 @@ export default function Study() {
   const shown = sessions.filter(s => !filter || s.subject === filter).sort((a, b) => b.date.localeCompare(a.date));
   return (
     <div className="stack">
+      <div className="add-row"><Link className="btn" to="/study/subjects">Manage subjects and skills</Link></div>
       <Card title={`${day.reduce((a, s) => a + s.minutes, 0)} minutes on ${date}`}>
-        <p>Mode: <b>{revision ? "Revision (7 points, Skill 28)" : "Syllabus (21 points, Skill 14)"}</b>{" "}
-          <button onClick={changeMode}>Switch to {revision ? "Syllabus" : "Revision"} mode</button></p>
+        {!subjects.length && <p>No subjects yet.</p>}
         {subjects.map(s => {
           const topics = s.units.flatMap(u => u.topics);
           return <div key={s.id}>{s.name}: {topics.filter(t => t.done).length} / {topics.length} topics
             <progress aria-label={s.name} max={topics.length || 1} value={topics.filter(t => t.done).length} /></div>;
         })}
-        <p><Link to="/study/subjects">Manage subjects and skills</Link></p>
       </Card>
+      <Sources subjects={subjects} />
       <Card title={id ? "Edit session" : "Add study session"}>
         <form onSubmit={save}>
           <label>Date<input type="date" required max={now} value={form.date} onChange={e => set({ date: e.target.value })} /></label>
-          {select("Study type", form.type, ["Syllabus", "Revision", "Skill"], v => v && set({ type: v as Session["type"], subject: "", unit: "", topic: "" }), true)}
+          {select("Study type", form.type, ["Syllabus", "Skill"], v => v && set({ type: v as Session["type"], subject: "", unit: "", topic: "" }), true)}
           {select(skill ? "Skill" : "Subject", form.subject, skill ? skills : subjects.map(s => s.name), v => set({ subject: v, unit: "", topic: "" }), true)}
           {!skill && select("Unit", form.unit, units.map(u => u.name), v => set({ unit: v, topic: "" }), false)}
           {!skill && select("Topic", form.topic, units.find(u => u.name === form.unit)?.topics.map(t => t.name) ?? [], v => set({ topic: v }), false)}

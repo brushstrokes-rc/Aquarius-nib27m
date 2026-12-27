@@ -13,7 +13,7 @@ function derive({ settings, completions, freezes, artworks, travel, entertainmen
   const study = get<StudyTargets>("studyTargets");
   const plan = get<{ scope: number; explore: number }>("planTargets");
   const targets: Targets = { syllabus: study?.syllabusMinutes ?? null, skill: study?.skillMinutes ?? null,
-    modes: get<Targets["modes"]>("studyModes"), scope: plan?.scope ?? 45, explore: plan?.explore ?? 45 };
+    scope: plan?.scope ?? 45, explore: plan?.explore ?? 45 };
   const qualify = get<number>("qualifyingScore") ?? 80;
   const start = get<string>("trackingStart") ?? now;
   const done = new Map(completions.map(c => [c.id, c.value]));

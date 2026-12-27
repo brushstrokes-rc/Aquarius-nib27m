@@ -4,7 +4,7 @@ import { Chart, Heatmap, Table } from "../../components/charts/Charts";
 import Card from "../../components/common/Card";
 import Thumb from "../../components/common/Thumb";
 import { sleepMinutes } from "../../engine/scoring/fromLogs";
-import { dayScore, pointsFor, taskPoints } from "../../engine/scoring/score";
+import { dayScore, taskPoints } from "../../engine/scoring/score";
 import { PILLARS, TASKS } from "../../engine/scoring/scoringConfig";
 import { RANKS, rankIndex } from "../../engine/streaks/streak";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
@@ -39,12 +39,12 @@ export default function Analytics() {
     if (invert) {
       const counted = days.filter(d => tracked(d) && !frozen(d));
       const missed = TASKS.map(t => {
-        const list = counted.filter(d => taskPoints(t, d, done, targets) < pointsFor(t, d, targets));
-        const lost = list.reduce((a, d) => a + pointsFor(t, d, targets) - taskPoints(t, d, done, targets), 0);
+        const list = counted.filter(d => taskPoints(t, d, done, targets) < t.points);
+        const lost = list.reduce((a, d) => a + t.points - taskPoints(t, d, done, targets), 0);
         return { name: t.name, count: list.length, lost: Math.round(lost * 100) / 100 };
       }).filter(m => m.count).sort((a, b) => b.count - a.count || b.lost - a.lost);
       return <><h3>Missed tasks, most missed first</h3><Table head={["Task", "Days missed", "Points lost"]} rows={missed.map(m => [m.name, m.count, m.lost])} />
-        <h3>By date</h3><Table head={["Date", "Missed"]} rows={[...counted].reverse().map(d => [d, TASKS.filter(t => taskPoints(t, d, done, targets) < pointsFor(t, d, targets)).map(t => t.name).join(", ")])} /></>;
+        <h3>By date</h3><Table head={["Date", "Missed"]} rows={[...counted].reverse().map(d => [d, TASKS.filter(t => taskPoints(t, d, done, targets) < t.points).map(t => t.name).join(", ")])} /></>;
     }
     return <>
       <Chart title="Pillar scores" days={days} series={PILLARS.map((p, i) => series(p.name, i, d => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, p.id))))} />

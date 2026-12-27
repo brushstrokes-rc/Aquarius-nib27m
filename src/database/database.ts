@@ -9,8 +9,13 @@ export type Entry = { id?: number; date: string; title: string; topic?: string; 
 export type Log = { id?: number; type: "sleep" | "diet" | "workout" | "cardio" | "scope" | "explore"; date: string; values: Record<string, string>;
   sets?: { weight: number; reps: number }[]; target?: number; updatedAt: string };
 export type Exercise = { id?: number; muscle: string; name: string; kind: "Isolated" | "Compound"; image: Blob };
-export type Subject = { id?: number; name: string; links: string[]; files: File[]; pyqs?: { year: number; file: File }[];
+export type Subject = { id?: number; name: string; links: string[]; files: File[]; pyqs?: { year: number; file: File }[]; practicals?: string[]; practicalImages?: File[];
   units: { name: string; topics: { name: string; done?: boolean; practical?: boolean }[] }[] };
+// Practicals used to be topics flagged "practical"; move them to their own list (old data and old backups).
+export const splitPracticals = (s: Subject): Subject => s.units.some(u => u.topics.some(t => t.practical))
+  ? { ...s, practicals: [...(s.practicals ?? []), ...s.units.flatMap(u => u.topics.filter(t => t.practical).map(t => t.name))],
+      units: s.units.map(u => ({ ...u, topics: u.topics.filter(t => !t.practical) })) }
+  : s;
 export type Session = { id?: number; date: string; type: "Syllabus" | "Revision" | "Skill"; subject: string;
   unit: string; topic: string; minutes: number; notes: string };
 export const db = new Dexie("ahsp") as Dexie & Record<Kind, EntityTable<Entry, "id">> & {

@@ -1,3 +1,4 @@
+import { splitPracticals } from "../database/database";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { liveQuery } from "dexie";
 import { db, type Completion, type Entry, type Exercise, type Freeze, type Kind, type Log, type Session, type Subject, type StudyTargets } from "../database/database";
@@ -35,7 +36,7 @@ function derive({ settings, completions, freezes, artworks, travel, entertainmen
   minutes.forEach((value, id) => done.set(id, Math.max(value, done.get(id) ?? 0))); // never counted twice
   const stats = progress(start, now, d => dayScore(d, done, targets) >= qualify,
     d => freezes.some(f => d >= f.start && d <= f.end));
-  return { targets, qualify, start, done, manual, freezes, stats, now, artworks, travel, entertainment, logs, subjects, sessions, exercises, get };
+  return { targets, qualify, start, done, manual, freezes, stats, now, artworks, travel, entertainment, logs, subjects: subjects.map(splitPracticals), sessions, exercises, get };
 }
 const Ctx = createContext<ReturnType<typeof derive> | null>(null);
 export function TrackerProvider({ children }: { children: ReactNode }) {

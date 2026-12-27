@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Card from "../../components/common/Card";
-import { db, type Session } from "../../database/database";
+import { db, type Session, type Subject } from "../../database/database";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
+import History from "./History";
 import Sources from "./Sources";
 
 export default function Study() {
@@ -14,11 +15,12 @@ export default function Study() {
     subject: "", unit: "", topic: "", minutes: "", notes: "" };
   const [form, setForm] = useState(empty);
   const [id, setId] = useState<number>();
-  const [filter, setFilter] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const skill = form.type === "Skill";
-  const units = subjects.find(s => s.name === form.subject)?.units ?? [];
+  const chosen = subjects.find(s => s.name === form.subject);
+  const units = [...(chosen?.units ?? []),
+    ...(chosen?.practicals?.length ? [{ name: "Practicals", topics: chosen.practicals.map(name => ({ name })) }] : [])];
   const fail = () => setStatus("Could not save. Check browser storage.");
   const set = (patch: Partial<typeof empty>) => { setForm({ ...form, ...patch }); setStatus(""); };
   const save = async (e: FormEvent) => {
@@ -39,8 +41,12 @@ export default function Study() {
       {[...new Set([...options, ...(value ? [value] : [])])].map(o => <option key={o}>{o}</option>)}
     </select></label>
   );
+  const tick = (s: Subject, unit: number, topic: number, done: boolean) => {
+    const copy = structuredClone(s);
+    copy.units[unit].topics[topic].done = done;
+    db.subjects.put(copy).catch(fail);
+  };
   const day = sessions.filter(s => s.date === date);
-  const shown = sessions.filter(s => !filter || s.subject === filter).sort((a, b) => b.date.localeCompare(a.date));
   return (
     <div className="stack">
       <div className="add-row"><Link className="btn" to="/study/subjects">Manage subjects and skills</Link></div>
@@ -48,13 +54,20 @@ export default function Study() {
         {!subjects.length && <p>No subjects yet.</p>}
         {subjects.map(s => {
           const topics = s.units.flatMap(u => u.topics);
-          return <div key={s.id}>{s.name}: {topics.filter(t => t.done).length} / {topics.length} topics
-            <progress aria-label={s.name} max={topics.length || 1} value={topics.filter(t => t.done).length} /></div>;
+          const count = topics.filter(t => t.done).length;
+          return <details key={s.id}>
+            <summary>{s.name}: {count} / {topics.length} topics<progress aria-label={s.name} max={topics.length || 1} value={count} /></summary>
+            {s.units.map((u, i) => <div className="group" key={i}><p><b>{u.name}</b></p>
+              {u.topics.map((t, n) => <div className="task" key={n}>
+                <label><input type="checkbox" checked={!!t.done} onChange={e => tick(s, i, n, e.target.checked)} />{t.name}</label>
+              </div>)}
+            </div>)}
+          </details>;
         })}
       </Card>
       <Sources subjects={subjects} />
       <Card title={id ? "Edit session" : "Add study session"}>
-        <form onSubmit={save}>
+        <form id="session-form" onSubmit={save}>
           <label>Date<input type="date" required max={now} value={form.date} onChange={e => set({ date: e.target.value })} /></label>
           {select("Study type", form.type, ["Syllabus", "Skill"], v => v && set({ type: v as Session["type"], subject: "", unit: "", topic: "" }), true)}
           {select(skill ? "Skill" : "Subject", form.subject, skill ? skills : subjects.map(s => s.name), v => set({ subject: v, unit: "", topic: "" }), true)}
@@ -62,22 +75,12 @@ export default function Study() {
           {!skill && select("Topic", form.topic, units.find(u => u.name === form.unit)?.topics.map(t => t.name) ?? [], v => set({ topic: v }), false)}
           {skill && <label>Topic or activity<input value={form.topic} onChange={e => set({ topic: e.target.value })} /></label>}
           <label>Duration (minutes)<input type="number" required min={1} max={1440} value={form.minutes} onChange={e => set({ minutes: e.target.value })} /></label>
-          <label>Notes (optional)<input value={form.notes} onChange={e => set({ notes: e.target.value })} /></label>
           <button disabled={busy}>Save</button> <span role="status">{status}</span>
         </form>
       </Card>
-      <Card title="History">
-        {select("Filter", filter, [...new Set(sessions.map(s => s.subject))], setFilter, false)}
-        {!shown.length && <p>No sessions yet. Add one with the form on this page.</p>}
-        {shown.map(s => (
-          <div className="task" key={s.id}>
-            <span className="grow"><b>{s.subject}</b>, {s.minutes} min<br />
-              <small>{[s.date, s.type, s.unit, s.topic, s.notes].filter(Boolean).join(", ")}</small></span>
-            <button onClick={() => { setForm({ ...s, minutes: String(s.minutes) }); setId(s.id); setStatus(""); window.scrollTo(0, 0); }}>Edit</button>
-            <button onClick={() => window.confirm("Delete this session?") && db.sessions.delete(s.id!).catch(fail)}>Delete</button>
-          </div>
-        ))}
-      </Card>
+      <History sessions={sessions}
+        onEdit={s => { setForm({ ...s, minutes: String(s.minutes) }); setId(s.id); setStatus(""); document.getElementById("session-form")?.scrollIntoView({ behavior: "smooth" }); }}
+        onDelete={s => window.confirm("Delete this session?") && db.sessions.delete(s.id!).catch(fail)} />
     </div>
   );
 }

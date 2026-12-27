@@ -78,3 +78,17 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .inline input,.inline select{width:auto;margin:0}
 .inline label{display:flex;gap:.3rem;align-items:center;margin:0}
 .thumbs{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end}
+.head{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+.head h2{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--panel);font-weight:700}
+.thumbs .thumb{width:8rem;height:8rem;object-fit:cover}
+.history summary{display:flex;justify-content:space-between;gap:1rem;border:1px solid var(--line)}
+.history summary::before{content:"▸"}
+.history details[open]>summary::before{content:"▾"}
+.history summary span:first-of-type{flex:1}
+.history details details{margin-left:1rem}
+.timeline{list-style:none;margin:.5rem 0 0 .5rem;padding:0;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:.4rem 0 .4rem 1.2rem}
+.timeline li::before{content:"";position:absolute;left:-7px;top:.8rem;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.timeline .task{border:0;padding:.2rem 0}

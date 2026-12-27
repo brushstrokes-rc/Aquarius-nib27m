@@ -14,19 +14,17 @@ const change = (subject: Subject, edit: (copy: Subject) => void) => {
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 27 }, (_, i) => THIS_YEAR - i);
 
-function AddForm({ label, onAdd, practical }: { label: string; onAdd: (name: string, practical: boolean) => void; practical?: boolean }) {
+function AddForm({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
   const [name, setName] = useState("");
-  const [isPractical, setPractical] = useState(false);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onAdd(name.trim(), isPractical);
+    onAdd(name.trim());
     setName("");
   };
   return (
     <form className="inline" onSubmit={submit}>
       <input value={name} required placeholder={`${label} name`} aria-label={`${label} name`} onChange={e => setName(e.target.value)} />
-      {practical && <label><input type="checkbox" checked={isPractical} onChange={e => setPractical(e.target.checked)} />Practical</label>}
       <button>Add {label.toLowerCase()}</button>
     </form>
   );
@@ -40,6 +38,39 @@ function Rename({ name, onSave }: { name: string; onSave: (name: string) => void
       <input value={value} required autoFocus aria-label="New name" onChange={e => setValue(e.target.value)} />
       <button>Save</button><button type="button" onClick={() => setValue(undefined)}>Cancel</button>
     </form>
+  );
+}
+
+function Practicals({ subject }: { subject: Subject }) {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState("");
+  const list = subject.practicals ?? [];
+  const images = subject.practicalImages ?? [];
+  return (
+    <>
+      <p><button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>Practicals ({list.length})</button></p>
+      {open && <div className="group">
+        {list.map((name, i) => (
+          <div className="task" key={i}>
+            <span className="grow"><b>Practical {i + 1}:</b> {name}</span>
+            <Rename name={name} onSave={next => change(subject, c => { c.practicals![i] = next; })} />
+            <button onClick={() => window.confirm(`Delete ${name}?`) && change(subject, c => c.practicals!.splice(i, 1))}>Delete</button>
+          </div>
+        ))}
+        <AddForm label="Practical" onAdd={name => change(subject, c => (c.practicals ??= []).push(name))} />
+        <label>Upload practical image<input type="file" multiple accept="image/*" onChange={e => {
+          const all = [...(e.target.files ?? [])];
+          const files = all.filter(f => f.type.startsWith("image/") && f.size <= 10_000_000);
+          if (files.length) change(subject, c => (c.practicalImages ??= []).push(...files));
+          setStatus(files.length < all.length ? "Some files were skipped (not an image or over 10 MB)." : "Saved");
+          e.target.value = "";
+        }} /></label>
+        <div className="thumbs">{images.map((file, i) => (
+          <div key={i}><Thumb blob={file} /><br /><button onClick={() => window.confirm(`Delete ${file.name}?`) && change(subject, c => c.practicalImages!.splice(i, 1))}>Delete</button></div>
+        ))}</div>
+        <p role="status">{status}</p>
+      </div>}
+    </>
   );
 }
 
@@ -108,19 +139,19 @@ export default function Subjects() {
             {s.units.map((u, i) => (
               <div className="group" key={i}>
                 <div className="inline">
-                  <b>{u.name}</b>{u.topics.length > 0 && u.topics.every(t => t.done) && " (complete)"}
+                  <b>{u.name}</b>
                   <Rename name={u.name} onSave={name => change(s, c => { c.units[i].name = name; })} />
                 </div>
                 {u.topics.map((t, n) => (
                   <div className="task" key={n}>
-                    <label className="grow"><input type="checkbox" checked={!!t.done} onChange={e => change(s, c => { c.units[i].topics[n].done = e.target.checked; })} />
-                      {t.name}{t.practical && <small> (practical)</small>}</label>
+                    <span className="grow">{t.name}</span>
                     <Rename name={t.name} onSave={name => change(s, c => { c.units[i].topics[n].name = name; })} />
                   </div>
                 ))}
-                <AddForm label="Topic" practical onAdd={(name, practical) => change(s, c => c.units[i].topics.push({ name, practical }))} />
+                <AddForm label="Topic" onAdd={name => change(s, c => c.units[i].topics.push({ name }))} />
               </div>
             ))}
+            <Practicals subject={s} />
             <Uploads subject={s} />
           </details>
         ))}

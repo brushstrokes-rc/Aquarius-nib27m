@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Card from "../../components/common/Card";
 import Thumb from "../../components/common/Thumb";
 import type { Subject } from "../../database/database";
 
@@ -16,37 +15,45 @@ export const pyqList = (s: Subject) => [
 ].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 
 export default function Sources({ subjects }: { subjects: Subject[] }) {
+  const [selected, setSelected] = useState<number>();
   const [status, setStatus] = useState("");
-  const askAI = (site: string, s: Subject) => {
-    const syllabus = s.units.map(u => `${u.name}: ${u.topics.map(t => t.name).join(", ")}`).join("\n");
-    const text = `Help me study ${s.name}.\n${syllabus ? `My syllabus:\n${syllabus}` : "I will attach my syllabus image."}`;
+  const subject = subjects.find(s => s.id === selected) ?? subjects[0];
+  const askAI = (site: string) => {
+    const syllabus = subject.units.map(u => `${u.name}: ${u.topics.map(t => t.name).join(", ")}`).join("\n");
+    const text = `Help me study ${subject.name}.\n${syllabus ? `My syllabus:\n${syllabus}` : "I will attach my syllabus image."}`;
     navigator.clipboard?.writeText(text).then(() => setStatus("Prompt copied. Paste it if the chat box is empty."), () => {});
     window.open(`${site}?q=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
+  const pyqs = subject ? pyqList(subject) : [];
   return (
-    <Card title="Sources">
-      {!subjects.length && <p>Add a subject first.</p>}
-      {subjects.map(s => (
-        <details key={s.id}>
-          <summary>{s.name}</summary>
-          <p>
-            <button onClick={() => askAI("https://chatgpt.com/", s)}>ChatGPT</button>{" "}
-            <button onClick={() => askAI("https://claude.ai/new", s)}>Claude</button>
-          </p>
-          <h3>Syllabus</h3>
-          <div className="thumbs">{syllabusImages(s).map(x => <Thumb key={x.index} blob={x.file} />)}</div>
-          {s.units.map((u, i) => <p key={i}><b>{u.name}</b>: {u.topics.map(t => t.name).join(", ") || "no topics"}</p>)}
-          {!s.units.length && !syllabusImages(s).length && <p>No syllabus yet.</p>}
-          <h3>PYQ</h3>
-          {!pyqList(s).length ? <p>No PYQ yet.</p> : <div className="scroll"><table className="records">
-            <thead><tr><th>Year</th><th>Paper</th><th>Actions</th></tr></thead>
-            <tbody>{pyqList(s).map(p => (
-              <tr key={`${p.old}-${p.index}`}><td>{p.year ?? "Year not set"}</td><td>{p.file.name}</td><td><button onClick={() => openFile(p.file)}>Open</button></td></tr>
-            ))}</tbody>
-          </table></div>}
-        </details>
-      ))}
-      <p role="status">{status}</p>
-    </Card>
+    <section className="card">
+      <div className="head">
+        <h2>Sources</h2>
+        {subject && <div>
+          <button onClick={() => askAI("https://chatgpt.com/")}>ChatGPT</button>{" "}
+          <button onClick={() => askAI("https://claude.ai/new")}>Claude</button>
+        </div>}
+      </div>
+      {!subject ? <p>Add a subject first.</p> : <>
+        <div className="tabs">{subjects.map(s => (
+          <button key={s.id} aria-pressed={s.id === subject.id} onClick={() => { setSelected(s.id); setStatus(""); }}>{s.name}</button>
+        ))}</div>
+        <p role="status">{status}</p>
+        <h3>Syllabus</h3>
+        <div className="thumbs">{syllabusImages(subject).map(x => <Thumb key={x.index} blob={x.file} />)}</div>
+        {!syllabusImages(subject).length && <p>No syllabus image yet.</p>}
+        <h3>PYQ</h3>
+        {!pyqs.length && <p>No PYQ yet.</p>}
+        {[...new Set(pyqs.map(p => p.year))].map(year => (
+          <div className="task" key={year ?? "none"}>
+            <b>{year ?? "Year not set"}</b>
+            {pyqs.filter(p => p.year === year).map(p => <button key={`${p.old}-${p.index}`} onClick={() => openFile(p.file)}>{p.file.name}</button>)}
+          </div>
+        ))}
+        <h3>Practical</h3>
+        <div className="thumbs">{(subject.practicalImages ?? []).map((file, i) => <Thumb key={i} blob={file} />)}</div>
+        {!subject.practicalImages?.length && <p>No practical image yet.</p>}
+      </>}
+    </section>
   );
 }

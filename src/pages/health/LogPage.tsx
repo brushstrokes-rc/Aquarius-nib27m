@@ -77,18 +77,16 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
   };
   const latest = items[0]?.values;
   const week = items.slice(0, 7);
-  const average = week.length ? Math.round(week.reduce((a, l) => a + (type === "sleep" ? sleepMinutes(l.values) : Number(l.values.calories)), 0) / week.length) : 0;
+  const average = week.length ? Math.round(week.reduce((a, l) => a + Number(l.values.calories), 0) / week.length) : 0;
   const hours = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
-  const stats: [string, string][] = !latest ? [] : type === "sleep"
-    ? [["Last sleep", hours(sleepMinutes(latest))], ["Average of last 7", hours(average)], ["Target", `${sleepTarget}h`]]
-    : type === "diet"
+  const stats: [string, string][] = !latest ? [] : type === "diet"
       ? [["Weight", `${latest.weight} kg`], ["Calories", latest.calories], ["Protein", `${latest.protein} g`], ["Average calories", String(average)]]
       : [];
 
   return (
     <div className="stack">
       {mode === "dashboard" && stats.length > 0 && (
-        <Card title={`${type === "sleep" ? "Sleep" : "Diet"} dashboard`}>
+        <Card title="Diet dashboard">
           <div className="boxes">{stats.map(([label, value]) => <div key={label}>{label}<b>{value}</b></div>)}</div>
         </Card>
       )}
@@ -121,7 +119,18 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
             : <p>Calculate maintenance calories to use ChatGPT.</p>}
         </Card>
       )}
-      {mode !== "add" && <Card title="History">
+      {mode === "dashboard" && type === "sleep" && <Card title="Sleep dashboard">
+        {!items.length ? <p>No records yet.</p> : <div className="scroll"><table>
+          <thead><tr><th>Date</th><th>Bedtime</th><th>Wake-up</th><th>Hours</th><th>Target</th><th>Actions</th></tr></thead>
+          <tbody>{items.map(l => (
+            <tr key={l.id}>
+              <td>{l.date}</td><td>{l.values.bed}</td><td>{l.values.wake}</td><td>{hours(sleepMinutes(l.values))}</td><td>{l.target}h</td>
+              <td><Link to={`/health/sleep/add?id=${l.id}`}>Edit</Link> <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button></td>
+            </tr>
+          ))}</tbody>
+        </table></div>}
+      </Card>}
+      {mode !== "add" && !(mode === "dashboard" && type === "sleep") && <Card title="History">
         {!items.length && <p>No records yet.</p>}
         {items.map(l => (
           <div className="task" key={l.id}>

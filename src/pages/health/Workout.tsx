@@ -5,11 +5,16 @@ import Thumb from "../../components/common/Thumb";
 import { db, saveSetting, type Log } from "../../database/database";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
-import { describe } from "./LogPage";
 
 const fail = () => window.alert("Could not save. Check browser storage.");
 const blank = { weight: "", reps: "" };
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+const niceDate = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const groupBy = (list: Log[], key: (l: Log) => string) => {
+  const map = new Map<string, Log[]>();
+  list.forEach(l => map.set(key(l), [...(map.get(key(l)) ?? []), l]));
+  return [...map];
+};
 
 // Exercise library: muscles, and the isolated / compound exercises of each muscle.
 export function AddWorkout() {
@@ -162,17 +167,34 @@ export function WorkoutDashboard() {
           <button disabled={busy}>Save</button> {edit && <button type="button" onClick={clear}>Cancel</button>}
         </form>}
         <p role="status">{status}</p>
-        <p><Link to="/health/cardio">Cardio</Link></p>
+        <p><Link className="btn" to="/health/cardio">Cardio</Link></p>
       </Card>
       <Card title="History">
         {!items.length && <p>No sessions yet.</p>}
-        {items.map(l => (
-          <div className="task" key={l.id}>
-            <span className="grow"><b>{l.date}</b><br /><small>{describe(l)}</small></span>
-            <button onClick={() => startEdit(l)}>Edit</button>
-            <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).then(clear, fail)}>Delete</button>
-          </div>
-        ))}
+        {/* mind map: date, muscle, workout, sets */}
+        <div className="scroll"><ul className="map">
+          {groupBy(items, l => l.date).map(([d, onDay]) => (
+            <li key={d}><span className="node date">{niceDate(d)}</span>
+              <ul>{groupBy(onDay, l => l.values.muscle).map(([m, ofMuscle]) => (
+                <li key={m}><span className="node muscle">{m}</span>
+                  <ul>{ofMuscle.map(l => (
+                    <li key={l.id}>
+                      <div>
+                        <span className="node">{l.values.exercise}</span>
+                        <small>{l.values.kind}, {l.sets?.length ?? 0} {l.sets?.length === 1 ? "set" : "sets"}</small>
+                        <div className="actions">
+                          <button onClick={() => startEdit(l)}>Edit</button>
+                          <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).then(clear, fail)}>Delete</button>
+                        </div>
+                      </div>
+                      <ul>{(l.sets ?? []).map((s, i) => <li key={i}><span className="node">Set {i + 1}: {s.weight} kg × {s.reps} reps</span></li>)}</ul>
+                    </li>
+                  ))}</ul>
+                </li>
+              ))}</ul>
+            </li>
+          ))}
+        </ul></div>
       </Card>
     </div>
   );

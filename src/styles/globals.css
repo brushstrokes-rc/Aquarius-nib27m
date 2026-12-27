@@ -54,3 +54,22 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .add-data a{color:inherit;text-decoration:none;padding:.6rem .8rem}
 .add-data a:hover{background:var(--accent);color:var(--panel)}
 .boxes b{font-size:1.4rem}
+.add-row{display:flex;justify-content:flex-end}
+.btn{display:inline-block;padding:.5rem 1.2rem;border:1px solid var(--accent);border-radius:6px;color:inherit;text-decoration:none;font-weight:700}
+.btn:hover{background:var(--accent);color:var(--panel)}
+.map,.map ul{list-style:none;margin:0;padding:0}
+.map li{display:flex;align-items:flex-start;position:relative;padding:.35rem 0}
+.map ul{position:relative;margin-left:1rem}
+.map ul::before{content:"";position:absolute;left:-1rem;top:1.45rem;width:1rem;border-top:2px solid var(--line)}
+.map ul li{padding-left:1rem}
+.map ul li::before{content:"";position:absolute;left:0;top:1.45rem;width:1rem;border-top:2px solid var(--line)}
+.map ul li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--line)}
+.map ul li:first-child::after{top:1.45rem}
+.map ul li:last-child::after{bottom:auto;height:calc(1.45rem + 2px)}
+.map ul li:only-child::after{display:none}
+.node{display:flex;align-items:center;min-height:2.2rem;padding:0 .7rem;border:1px solid var(--line);border-radius:6px;white-space:nowrap}
+.node.date{border-color:var(--accent);font-weight:700}
+.node.muscle{font-weight:700}
+.actions{display:flex;gap:.3rem;margin-top:.3rem}
+.actions button{padding:.15rem .5rem;font-size:.85rem}
+@media(max-width:700px){.map li{flex-direction:column}.map ul{margin-left:.5rem}.map ul::before{display:none}}

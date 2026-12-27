@@ -8,12 +8,14 @@ export type Entry = { id?: number; date: string; title: string; topic?: string; 
   category?: string; status?: string; notes?: string; images: Blob[]; createdAt: string; updatedAt: string };
 export type Log = { id?: number; type: "sleep" | "diet" | "workout" | "cardio" | "scope" | "explore"; date: string; values: Record<string, string>;
   sets?: { weight: number; reps: number }[]; target?: number; updatedAt: string };
+export type Exercise = { id?: number; muscle: string; name: string; kind: "Isolated" | "Compound"; image: Blob };
 export type Subject = { id?: number; name: string; links: string[]; files: File[];
   units: { name: string; topics: { name: string; done?: boolean; practical?: boolean }[] }[] };
 export type Session = { id?: number; date: string; type: "Syllabus" | "Revision" | "Skill"; subject: string;
   unit: string; topic: string; minutes: number; notes: string };
 export const db = new Dexie("ahsp") as Dexie & Record<Kind, EntityTable<Entry, "id">> & {
   logs: EntityTable<Log, "id">;
+  exercises: EntityTable<Exercise, "id">;
   subjects: EntityTable<Subject, "id">;
   sessions: EntityTable<Session, "id">;
   settings: EntityTable<Setting, "key">;
@@ -36,6 +38,7 @@ db.version(3).stores({}).upgrade(async tx => {
 db.version(4).stores({ artworks: "++id", travel: "++id", entertainment: "++id" });
 db.version(5).stores({ logs: "++id" });
 db.version(6).stores({ subjects: "++id", sessions: "++id" });
+db.version(7).stores({ exercises: "++id" });
 export async function saveCompletion(id: string, value: number) {
   try {
     if (value) await db.completions.put({ id, value });

@@ -45,3 +45,12 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .boxes div,.cell{display:flex;flex-direction:column;text-align:center;min-width:90px}
 .boxes div{border:1px solid var(--line);border-radius:6px;padding:.5rem}
 .boxes small,.cell small{align-self:flex-end}
+.tiles{display:flex;flex-wrap:wrap;gap:.75rem}
+.tiles a{flex:1;min-width:9rem;text-align:center;padding:1.1rem;border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none;font-weight:700}
+.tiles a:hover{border-color:var(--accent)}
+.add-data{position:relative}
+.add-data summary{margin:0;padding:.4rem .7rem;border:1px solid var(--accent);list-style:none}
+.add-data div{position:absolute;right:0;top:calc(100% + 4px);z-index:3;min-width:11rem;display:grid;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.add-data a{color:inherit;text-decoration:none;padding:.6rem .8rem}
+.add-data a:hover{background:var(--accent);color:var(--panel)}
+.boxes b{font-size:1.4rem}

@@ -23,8 +23,11 @@ export function unpack(value: unknown): unknown {
   return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, unpack(v)]));
 }
 // Checks the whole file before any stored data is touched.
+// Tables added later may be missing from older backups.
+const NEWER = ["exercises"];
 export function readBackup(text: string, tables: string[]): Record<string, object[]> {
   const data = JSON.parse(text);
+  if (data?.tables) for (const t of NEWER) data.tables[t] ??= [];
   const ok = data?.app === "AHSP" && data.version === 1 &&
     tables.every(t => Array.isArray(data.tables?.[t]) && data.tables[t].every((row: unknown) => !!row && typeof row === "object"));
   if (!ok) throw new Error("Not a complete AHSP backup");

@@ -83,7 +83,7 @@ export default function Analytics() {
       <Chart title="Body weight (kg)" days={days} series={[series("Weight", 2, diet("weight"))]} />
       <h3>Workout</h3>
       <Heatmap days={days} state={d => (worked(d) ? "done" : done.has(`rest|${d}`) || frozen(d) ? "rest" : tracked(d) ? "missed" : "none")}
-        detail={d => `${d}: ${on("workout", d).map(l => `${l.values.day} - ${l.values.exercise}`).join("; ") || (worked(d) ? "Ticked done" : "No exercises")}. Streak ${stats.history.get(d) ?? "-"}.`} />
+        detail={d => `${d}: ${on("workout", d).map(l => `${l.values.muscle} - ${l.values.exercise}`).join("; ") || (worked(d) ? "Ticked done" : "No exercises")}. Streak ${stats.history.get(d) ?? "-"}.`} />
       <Chart agg="sum" title="Cardio minutes" days={days} series={[series("Minutes", 1, d => { const c = on("cardio", d); return c.length ? c.reduce((a, l) => a + Number(l.values.minutes), 0) : null; })]} />
       {exercise ? <>
         {select("Exercise", names, exercise, setPick)}

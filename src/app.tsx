@@ -5,6 +5,7 @@ import Activity from "./pages/activity/Activity";
 import Records from "./pages/activity/Records";
 import Health from "./pages/health/Health";
 import LogPage from "./pages/health/LogPage";
+import { AddWorkout, WorkoutDashboard } from "./pages/health/Workout";
 import Study from "./pages/study/Study";
 import Subjects from "./pages/study/Subjects";
 import Plan from "./pages/plan/Plan";
@@ -24,7 +25,10 @@ export default function App() {
           <Route path="activity" element={<Activity />} />
           <Route path="activity/:kind" element={<Records />} />
           <Route path="health" element={<Health />} />
+          <Route path="health/workout" element={<WorkoutDashboard />} />
+          <Route path="health/workout/add" element={<AddWorkout />} />
           <Route path="health/:kind" element={<LogPage />} />
+          <Route path="health/:kind/add" element={<LogPage add />} />
           <Route path="study" element={<Study />} />
           <Route path="study/subjects" element={<Subjects />} />
           <Route path="plan" element={<Plan />} />

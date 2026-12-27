@@ -1,29 +1,67 @@
 import { useState, type ReactNode } from "react";
-export type Series = { name: string; color: string; values: (number | null)[] };
-export function Chart({ title, days, series }: { title: string; days: string[]; series: Series[] }) {
+import { addDays } from "../../utils/dates";
+export type Series = { name: string; color: string; value: (day: string) => number | null };
+const MODES = ["Daily", "Weekly", "Monthly", "Yearly"] as const;
+type Mode = (typeof MODES)[number];
+const span = (from: string, to: string, end: string) => { const out: string[] = []; for (let d = from; d <= to && d <= end; d = addDays(d, 1)) out.push(d); return out; };
+const pad = (n: number) => String(n).padStart(2, "0");
+function buckets(mode: Mode, days: string[]) {
+  const end = days[days.length - 1];
+  const [y, m, d] = end.split("-").map(Number);
+  if (mode === "Daily") return days.map(day => ({ label: String(Number(day.slice(8))), title: day, days: [day] }));
+  if (mode === "Weekly") {
+    const monday = addDays(end, -((new Date(y, m - 1, d).getDay() + 6) % 7));
+    return Array.from({ length: 8 }, (_, i) => { const s = addDays(monday, (i - 7) * 7); return { label: String(Number(s.slice(8))), title: `Week of ${s}`, days: span(s, addDays(s, 6), end) }; });
+  }
+  if (mode === "Monthly") return Array.from({ length: 12 }, (_, i) => {
+    const first = new Date(y, m - 12 + i, 1), key = `${first.getFullYear()}-${pad(first.getMonth() + 1)}`;
+    return { label: first.toLocaleDateString("en-IN", { month: "short" }), title: key, days: span(`${key}-01`, `${key}-31`, end).filter(x => x.startsWith(key)) };
+  });
+  return Array.from({ length: 5 }, (_, i) => { const year = String(y - 4 + i); return { label: year, title: year, days: span(`${year}-01-01`, `${year}-12-31`, end) }; });
+}
+export function Chart({ title, days, series, agg = "avg" }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max" }) {
   const [hidden, setHidden] = useState<string[]>([]);
-  const shown = series.filter(s => !hidden.includes(s.name));
+  const [mode, setMode] = useState<Mode>("Daily");
+  const groups = days.length ? buckets(mode, days) : [];
+  const shown = series.filter(s => !hidden.includes(s.name)).map(s => ({ ...s, values: groups.map(g => {
+    const list = g.days.map(s.value).filter((v): v is number => v !== null);
+    if (!list.length) return null;
+    const total = list.reduce((a, v) => a + v, 0);
+    return Math.round((agg === "max" ? Math.max(...list) : agg === "sum" ? total : total / list.length) * 100) / 100;
+  }) }));
   const max = Math.max(1, ...shown.flatMap(s => s.values.map(v => v ?? 0)));
-  const x = (i: number) => 40 + i * (550 / Math.max(days.length - 1, 1));
+  const x = (i: number) => 45 + i * (535 / Math.max(groups.length - 1, 1));
   const y = (v: number) => 170 - (v / max) * 155;
+  const step = Math.ceil(groups.length / 16);
+  const note = mode === "Daily" ? `${days[0]} to ${days[days.length - 1]}` : agg === "avg" ? "Average per day" : agg === "sum" ? "Total" : "Highest";
   return (
     <figure>
-      <figcaption><b>{title}</b>{series.map(s => (
-        <label key={s.name} style={{ color: s.color }}>{" "}
-          <input type="checkbox" checked={!hidden.includes(s.name)} onChange={() => setHidden(hidden.includes(s.name) ? hidden.filter(n => n !== s.name) : [...hidden, s.name])} /> {s.name}
-        </label>))}</figcaption>
+      <figcaption>
+        <div className="chart-head"><b>{title}</b>
+          <div className="segment" role="group" aria-label={`${title} period`}>
+            <span className="pill" style={{ transform: `translateX(${MODES.indexOf(mode) * 100}%)` }} />
+            {MODES.map(name => <button key={name} type="button" aria-pressed={mode === name} onClick={() => setMode(name)}>{name}</button>)}
+          </div></div>
+        {series.map(s => (
+          <label key={s.name} style={{ color: s.color }}>{" "}
+            <input type="checkbox" checked={!hidden.includes(s.name)} onChange={() => setHidden(hidden.includes(s.name) ? hidden.filter(n => n !== s.name) : [...hidden, s.name])} /> {s.name}
+          </label>))}
+      </figcaption>
       <svg viewBox="0 0 600 190" role="img" aria-label={title}>
         <path d="M40 15V170H590" fill="none" stroke="var(--line)" />
         <g fill="var(--ink)" fontSize="10"><text x="2" y="18">{Math.round(max)}</text><text x="2" y="173">0</text>
-          <text x="40" y="186">{days[0]}</text><text x="590" y="186" textAnchor="end">{days[days.length - 1]}</text></g>
-        {shown.map(s => {
-          const points = s.values.flatMap((v, i) => (v === null ? [] : [{ v, i }]));
-          return <g key={s.name} stroke={s.color} fill={s.color}>
-            <polyline fill="none" strokeWidth="2" points={points.map(p => `${x(p.i)},${y(p.v)}`).join(" ")} />
-            {points.map(p => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r="2.5"><title>{`${days[p.i]}: ${s.name} ${p.v}`}</title></circle>)}
-          </g>;
-        })}
+          {groups.map((g, i) => (groups.length - 1 - i) % step === 0 && <text key={g.title} x={x(i)} y="186" textAnchor="middle">{g.label}</text>)}</g>
+        <g key={mode} className="plot">
+          {shown.map(s => {
+            const points = s.values.flatMap((v, i) => (v === null ? [] : [{ v, i }]));
+            return <g key={s.name} stroke={s.color} fill={s.color}>
+              <polyline fill="none" strokeWidth="2" points={points.map(p => `${x(p.i)},${y(p.v)}`).join(" ")} />
+              {points.map(p => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r="3"><title>{`${groups[p.i].title}: ${s.name} ${p.v}`}</title></circle>)}
+            </g>;
+          })}
+        </g>
       </svg>
+      <small>{note}</small>
     </figure>
   );
 }

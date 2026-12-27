@@ -33,7 +33,7 @@ export default function Analytics() {
   const select = (label: string, options: string[], value: string, change: (v: string) => void) => (
     <label>{label}<select value={value} onChange={e => change(e.target.value)}>{options.map(o => <option key={o}>{o}</option>)}</select></label>
   );
-  const series = (name: string, hue: number, value: (d: string) => number | null) => ({ name, color: HUES[hue], values: days.map(value) });
+  const series = (name: string, hue: number, value: (d: string) => number | null) => ({ name, color: HUES[hue], value });
 
   const overall = () => {
     if (invert) {
@@ -47,8 +47,8 @@ export default function Analytics() {
         <h3>By date</h3><Table head={["Date", "Missed"]} rows={[...counted].reverse().map(d => [d, TASKS.filter(t => taskPoints(t, d, done, targets) < pointsFor(t, d, targets)).map(t => t.name).join(", ")])} /></>;
     }
     return <>
-      <Chart title="Pillar scores" days={days} series={PILLARS.map((p, i) => series(p.name, i, d => (d > now ? null : dayScore(d, done, targets, p.id))))} />
-      <Chart title="Streak" days={days} series={[series("Streak days", 2, d => stats.history.get(d) ?? null)]} />
+      <Chart title="Pillar scores" days={days} series={PILLARS.map((p, i) => series(p.name, i, d => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, p.id))))} />
+      <Chart agg="max" title="Streak" days={days} series={[series("Streak days", 2, d => stats.history.get(d) ?? null)]} />
       <Table head={["Date", ...PILLARS.map(p => p.name), "Total", "Streak", "Rank"]} rows={days.filter(d => d <= now).reverse().map(d => {
         const s = stats.history.get(d);
         return [d, ...PILLARS.map(p => dayScore(d, done, targets, p.id)), dayScore(d, done, targets), s ?? "-", s === undefined ? "-" : RANKS[rankIndex(s)][1]];
@@ -84,12 +84,12 @@ export default function Analytics() {
       <h3>Workout</h3>
       <Heatmap days={days} state={d => (worked(d) ? "done" : done.has(`rest|${d}`) || frozen(d) ? "rest" : tracked(d) ? "missed" : "none")}
         detail={d => `${d}: ${on("workout", d).map(l => `${l.values.day} - ${l.values.exercise}`).join("; ") || (worked(d) ? "Ticked done" : "No exercises")}. Streak ${stats.history.get(d) ?? "-"}.`} />
-      <Chart title="Cardio minutes" days={days} series={[series("Minutes", 1, d => { const c = on("cardio", d); return c.length ? c.reduce((a, l) => a + Number(l.values.minutes), 0) : null; })]} />
+      <Chart agg="sum" title="Cardio minutes" days={days} series={[series("Minutes", 1, d => { const c = on("cardio", d); return c.length ? c.reduce((a, l) => a + Number(l.values.minutes), 0) : null; })]} />
       {exercise ? <>
         {select("Exercise", names, exercise, setPick)}
-        <Chart title="Best weight (kg)" days={days} series={[series("Weight", 0, lift(s => Math.max(...s.map(x => x.weight))))]} />
-        <Chart title="Total reps" days={days} series={[series("Reps", 1, lift(s => s.reduce((a, x) => a + x.reps, 0)))]} />
-        <Chart title="Volume (kg)" days={days} series={[series("Volume", 2, lift(s => s.reduce((a, x) => a + x.weight * x.reps, 0)))]} />
+        <Chart agg="max" title="Best weight (kg)" days={days} series={[series("Weight", 0, lift(s => Math.max(...s.map(x => x.weight))))]} />
+        <Chart agg="sum" title="Total reps" days={days} series={[series("Reps", 1, lift(s => s.reduce((a, x) => a + x.reps, 0)))]} />
+        <Chart agg="sum" title="Volume (kg)" days={days} series={[series("Volume", 2, lift(s => s.reduce((a, x) => a + x.weight * x.reps, 0)))]} />
         <Table head={["Date", "Sets"]} rows={[...days].reverse().filter(d => sets(d).length).map(d => [d, sets(d).map(s => `${s.weight}kg x ${s.reps}`).join(", ")])} />
       </> : <p>No exercises saved yet.</p>}
     </>;
@@ -104,7 +104,7 @@ export default function Analytics() {
     return <>
       {select("Subject or skill", subjects, chosen, setPick)}
       <p>Total in range: <b>{list.reduce((a, s) => a + s.minutes, 0)} min</b></p>
-      <Chart title="Study minutes" days={days} series={[series("Minutes", 2, d => (d > now ? null : minutes(d)))]} />
+      <Chart agg="sum" title="Study minutes" days={days} series={[series("Minutes", 2, d => (d > now ? null : minutes(d)))]} />
       <Heatmap days={days} state={d => (studied(d) ? "done" : frozen(d) ? "rest" : tracked(d) ? "missed" : "none")} detail={d => `${d}: ${minutes(d)} min`} />
       <div className="boxes">{list.map(s => <div key={s.id}><b>{s.unit || s.subject}</b><span>{s.topic || s.type}</span><small>{s.date.slice(5)}</small></div>)}</div>
       <Table head={["Date", "Subject", "Unit", "Topic", "Minutes"]} rows={list.map(s => [s.date, s.subject, s.unit, s.topic, s.minutes])} />

@@ -11,29 +11,28 @@ const span = (from: string, to: string) => { const out: string[] = []; for (let 
 const at = (d: string) => new Date(`${d}T00:00`);
 const short = (d: string) => at(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const long = (d: string) => at(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const monday = (d: string) => addDays(d, -((at(d).getDay() + 6) % 7));
-const week = (start: string, end: string): Bucket => {
-  const days = span(start, addDays(start, 6)).filter(d => d <= end), last = days[days.length - 1];
-  const from = start.slice(5, 7) === last.slice(5, 7) ? String(Number(start.slice(8))) : short(start);
-  return { label: last === start ? short(start) : `${from}–${short(last)}`, title: `Week of ${long(start)}`, days };
-};
-
 function buckets(mode: Mode, days: string[]): Bucket[] {
   const end = days[days.length - 1];
   if (mode === "Daily") return days.map(d => ({ label: short(d), title: long(d), days: [d] }));
-  if (mode === "Weekly") return Array.from({ length: 8 }, (_, i) => week(addDays(monday(end), (i - 7) * 7), end));
+  const month = end.slice(0, 7), year = end.slice(0, 4);
+  if (mode === "Weekly") {
+    // weeks of the selected month, starting on 1, 7, 14, 21 and 28
+    const starts = [1, 7, 14, 21, 28], lastDay = new Date(Number(year), Number(end.slice(5, 7)), 0).getDate();
+    return starts.map((a, i) => {
+      const b = i < 4 ? starts[i + 1] - 1 : lastDay;
+      const all = Array.from({ length: Math.max(b - a + 1, 0) }, (_, k) => `${month}-${String(a + k).padStart(2, "0")}`);
+      return { label: String(a), title: `${a}–${b} ${at(end).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`, days: all.filter(d => d <= end) };
+    });
+  }
   if (mode === "Monthly") {
     // every day of the selected month
-    const key = end.slice(0, 7);
-    return span(`${key}-01`, addDays(`${key}-01`, 31)).filter(d => d.startsWith(key)).map(d => ({ label: String(Number(d.slice(8))), title: long(d), days: [d] }));
+    return span(`${month}-01`, addDays(`${month}-01`, 31)).filter(d => d.startsWith(month)).map(d => ({ label: String(Number(d.slice(8))), title: long(d), days: [d] }));
   }
-  // every week of the selected year, up to the selected week
-  const year = end.slice(0, 4), out: Bucket[] = [];
-  for (let s = monday(`${year}-01-01`); s <= end; s = addDays(s, 7)) {
-    const w = week(s, end);
-    out.push({ label: short(s), title: w.title, days: w.days.filter(d => d.startsWith(year)) });
-  }
-  return out;
+  // the twelve months of the selected year
+  return Array.from({ length: 12 }, (_, i) => {
+    const key = `${year}-${String(i + 1).padStart(2, "0")}`, name = at(`${key}-01`).toLocaleDateString("en-US", { month: "short" });
+    return { label: name, title: `${name} ${year}`, days: span(`${key}-01`, addDays(`${key}-01`, 31)).filter(d => d.startsWith(key) && d <= end) };
+  });
 }
 
 // A round step for the y axis: 1, 2 or 5 times a power of ten.
@@ -48,7 +47,7 @@ function curve(p: Point[]) {
   }, `M${p[0]?.join(",")}`);
 }
 
-// Daily: swipe through past and future days. Weekly: straight line. Monthly: smooth line over the month. Yearly: weekly rise and fall.
+// Daily: swipe through past and future days. Weekly: weeks of the month. Monthly: smooth line over the month. Yearly: Jan to Dec.
 // scored: break the line on missed and freeze days. Every chart also breaks where there is no record.
 // full: Daily shows all days since tracking started, not only the given range.
 export function Chart({ title, days, series, agg = "avg", scored, full }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max"; scored?: boolean; full?: boolean }) {
@@ -71,10 +70,7 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
     while (from < end && from < data.start && !series.some(s => s.value(from) !== null)) from = addDays(from, 1);
     range = span(from, addDays(end, FUTURE_DAYS));
   }
-  const all = end ? buckets(mode, range) : [];
-  // Weekly and Yearly start at the tracking start date (or earlier, if older records were added).
-  const first = mode === "Weekly" || mode === "Yearly" ? all.findIndex(g => g.days.some(d => d >= data.start || series.some(s => s.value(d) !== null))) : 0;
-  const groups = first < 0 ? [] : all.slice(first);
+  const groups = end ? buckets(mode, range) : [];
   const broken = groups.map(g => !!scored && g.days.length > 0 && g.days.every(d => ["missed", "frozen"].includes(dayState(d, data).kind)));
   const shown = series.filter(s => !hidden.includes(s.name)).map(s => ({ ...s, values: groups.map(g => {
     const list = g.days.filter(d => d <= data.now).map(s.value).filter((v): v is number => v !== null);
@@ -88,8 +84,8 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
   const step = niceStep(max), top = step * Math.ceil(max / step);
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => Math.round(i * step * 100) / 100);
   const n = Math.max(groups.length, 1);
-  const gap = Math.max(room / n, { Daily: 52, Weekly: 90, Monthly: 22, Yearly: 50 }[mode]);
-  const width = Math.floor(gap * n), height = mode === "Yearly" ? 320 : 270, bottom = height - 52;
+  const gap = Math.max(room / n, { Daily: 52, Weekly: 60, Monthly: 22, Yearly: 44 }[mode]);
+  const width = Math.floor(gap * n), height = 270, bottom = height - 52;
   const x = (i: number) => (i + 0.5) * gap;
   const y = (v: number) => bottom - (v / top) * (bottom - 26);
   const current = groups.reduce((found, g, i) => (g.days.some(d => d <= data.now && d <= end) ? i : found), 0);
@@ -101,21 +97,22 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
   }, [mode, end, groups.length, gap, current]);
 
   const label = (i: number, v: number, text: string, below?: boolean) => (
-    <text key={text} x={Math.min(Math.max(x(i), 34), width - 34)} y={y(v) + (below ? 18 : -10)} textAnchor="middle" fontSize="11" fill="var(--ink)">{text}</text>
+    <text key={text} x={Math.min(Math.max(x(i), text.length * 3.2), width - text.length * 3.2)} y={y(v) + (below ? 18 : -10)} textAnchor="middle" fontSize="11" fill="var(--ink)">{text}</text>
   );
   // Names for important points, only on one-line charts.
   const notes = () => {
     const points = (shown[0]?.values ?? []).flatMap((v, i) => (v === null ? [] : [{ v, i }]));
     if (!single || points.length < 2) return null;
     if (mode === "Weekly") { const a = points[0], b = points[points.length - 1]; return <>{label(a.i, a.v, `Start (${a.v})`, true)}{label(b.i, b.v, `Current (${b.v})`)}</>; }
-    if (mode !== "Daily") return null;
+    if (mode === "Monthly") return null;
     const high = points.reduce((a, p) => (p.v > a.v ? p : a)), low = points.reduce((a, p) => (p.v < a.v ? p : a));
-    return high.v === low.v ? null : <>{label(high.i, high.v, `High (${high.v})`)}{label(low.i, low.v, `Low (${low.v})`, true)}</>;
+    const [peak, least] = mode === "Yearly" ? ["Peak", "Minimum"] : ["High", "Low"];
+    return high.v === low.v ? null : <>{label(high.i, high.v, `${peak} (${high.v})`)}{label(low.i, low.v, `${least} (${low.v})`, true)}</>;
   };
   const tip = picked !== undefined && groups[picked] ? groups[picked] : undefined;
   const tipX = picked === undefined ? 0 : x(picked) + 180 > width ? Math.max(x(picked) - 180, 0) : x(picked) + 10;
   const heading = !groups.length ? "No data yet" : mode === "Monthly" ? at(end).toLocaleDateString("en-GB", { month: "long", year: "numeric" })
-    : mode === "Yearly" ? end.slice(0, 4) : mode === "Weekly" ? (agg === "avg" ? "Average per day" : agg === "sum" ? "Total per week" : "Highest per week") : "Swipe left or right";
+    : mode === "Yearly" ? end.slice(0, 4) : mode === "Weekly" ? `${at(end).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}, ${agg === "avg" ? "average per day" : agg === "sum" ? "total per week" : "highest per week"}` : "Swipe left or right";
 
   return (
     <figure>
@@ -151,19 +148,11 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
                   else lines[lines.length - 1].push(i);
                 });
                 const point = (i: number): Point => [x(i), y(s.values[i]!)];
-                const rise = mode === "Yearly" && single;
-                return <g key={s.name} stroke={rise ? "var(--ink)" : s.color} fill={rise ? "var(--ink)" : s.color}>
-                  {lines.filter(l => l.length > 1).map(l => rise
-                    ? l.slice(1).map((i, k) => <path key={i} d={`M${point(l[k])}L${point(i)}`} strokeWidth="2.5" stroke={s.values[i]! < s.values[l[k]]! ? "#e5484d" : undefined} />)
-                    : <path key={l[0]} fill="none" strokeWidth={mode === "Monthly" ? 3 : 2} d={mode === "Monthly" ? curve(l.map(point)) : `M${l.map(point).join(" L")}`} />)}
+                return <g key={s.name} stroke={s.color} fill={s.color}>
+                  {lines.filter(l => l.length > 1).map(l => <path key={l[0]} fill="none" strokeWidth={mode === "Monthly" ? 3 : 2} d={mode === "Monthly" ? curve(l.map(point)) : `M${l.map(point).join(" L")}`} />)}
                   {s.values.map((v, i) => {
                     if (v === null || (broken[i] && v === 0)) return null;
-                    const fell = rise && i > 0 && s.values[i - 1] !== null && v < s.values[i - 1]!;
-                    return <g key={i}>
-                      <circle cx={x(i)} cy={y(v)} r={picked === i ? 6 : mode === "Monthly" ? 5 : 4} strokeWidth="1.5"
-                        stroke={fell ? "#e5484d" : undefined} fill={broken[i] ? "var(--panel)" : fell ? "#e5484d" : undefined} />
-                      {rise && <text x={x(i)} y={y(v) + (fell ? 18 : -9)} textAnchor="middle" fontSize="10" stroke="none" fill="var(--ink)">{v}</text>}
-                    </g>;
+                    return <circle key={i} cx={x(i)} cy={y(v)} r={picked === i ? 6 : mode === "Monthly" ? 5 : 4} strokeWidth="1.5" fill={broken[i] ? "var(--panel)" : undefined} />;
                   })}
                 </g>;
               })}

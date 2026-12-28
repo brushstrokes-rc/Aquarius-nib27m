@@ -36,8 +36,8 @@ export default function Home() {
         <div className="pending">{pending.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}</div>
       </Card>
       <Card title={`${dayScore(date, done, targets)} / 100 points`}>
-        <Chart scored title="Total per day" days={days} series={[{ name: "Total", color: "var(--accent)", value: d => value(d) }]} />
-        <Chart scored title="Pillars per day" days={days} series={PILLARS.map((p, i) => ({ name: p.name, color: HUES[i], value: (d: string) => value(d, p.id) }))} />
+        <Chart full scored title="Total per day" days={days} series={[{ name: "Total", color: "var(--accent)", value: d => value(d) }]} />
+        <Chart full scored title="Pillars per day" days={days} series={PILLARS.map((p, i) => ({ name: p.name, color: HUES[i], value: (d: string) => value(d, p.id) }))} />
       </Card>
       <Card title="Consistency calendar">
         <p><small>Darker green means more points. Red is missed, blue is a freeze day.</small></p>

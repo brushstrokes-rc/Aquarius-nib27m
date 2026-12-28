@@ -35,7 +35,7 @@ summary{padding:.6rem;border-radius:6px;margin-top:.6rem;cursor:pointer;font-wei
 .thumb{width:72px;height:72px;object-fit:cover;border-radius:6px;margin:4px 4px 0 0}
 textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem}
 .card{min-width:0}
-figure{margin:1rem auto;text-align:center}figure svg{width:100%;display:block;margin:0 auto}figure .chart-head{justify-content:center}
+figure{margin:1rem auto;text-align:center}figure .chart-head{justify-content:center}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}
 button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
@@ -100,3 +100,5 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .chip{border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;font-size:.8rem}
 .entry p{margin:.4rem 0 0}
 .card figure figcaption label{display:inline-flex;align-items:center;gap:.3rem;margin:0 .6rem;max-width:none}
+.graph{display:flex;align-items:flex-start}.graph>svg{flex:none}.graph svg{display:block}
+.graph-scroll{flex:1;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:4px}

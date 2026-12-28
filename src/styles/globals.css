@@ -102,3 +102,11 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .card figure figcaption label{display:inline-flex;align-items:center;gap:.3rem;margin:0 .6rem;max-width:none}
 .graph{display:flex;align-items:flex-start}.graph>svg{flex:none}.graph svg{display:block}
 .graph-scroll{flex:1;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:4px}
+.drawer{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;animation:slide-down .25s ease-out}
+@keyframes slide-down{from{transform:translateY(-100%)}}
+.drawer-nav{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.7rem;background:var(--panel);border-bottom:1px solid var(--line)}
+.drawer-body{max-width:900px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
+.drawer-body figure{margin:0;min-width:0}
+.hbar{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:.5rem;align-items:center;margin:.35rem 0;text-align:left;font-size:.85rem}
+.hbar i{display:flex;justify-content:flex-end;height:14px;margin:2px 0;border-radius:3px;position:relative;min-width:2px}
+.hbar em{position:absolute;left:calc(100% + 6px);font-style:normal;line-height:14px}

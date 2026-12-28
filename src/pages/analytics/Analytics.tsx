@@ -10,6 +10,7 @@ import { RANKS, rankIndex } from "../../engine/streaks/streak";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
 import { addDays } from "../../utils/dates";
+import Dynamic from "./Dynamic";
 
 const TABS = ["Overall", "Activity", "Health", "Study", "Plan"];
 const HUES = ["#e0662a", "#1f9d6b", "#2f4bd8", "#b8920a"];
@@ -22,6 +23,7 @@ export default function Analytics() {
   const [custom, setCustom] = useState({ from: addDays(now, -13), to: now });
   const [invert, setInvert] = useState(false);
   const [pick, setPick] = useState("");
+  const [dynamic, setDynamic] = useState(false);
   const to = size === "custom" ? custom.to : date;
   const from = size === "custom" ? custom.from : addDays(to, 1 - Number(size));
   const days: string[] = [];
@@ -118,6 +120,8 @@ export default function Analytics() {
   };
   return (
     <Card title={`${tab} analytics`}>
+      <p><button className="btn" onClick={() => setDynamic(true)}>Dynamic data</button></p>
+      {dynamic && <Dynamic scope={tab} onClose={() => setDynamic(false)} />}
       <p>{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => { setTab(t); setPick(""); }}>{t}</button>)}</p>
       <label>Range<select value={size} onChange={e => setSize(e.target.value)}>
         <option value="7">Weekly</option><option value="30">Monthly</option><option value="182">Six months</option><option value="custom">Custom</option>

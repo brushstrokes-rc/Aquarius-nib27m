@@ -69,7 +69,6 @@ export default function Dynamic({ scope, onClose }: { scope: string; onClose: ()
   const [tab, setTab] = useState<(typeof TABS)[number]>("Improving");
   const [area, setArea] = useState(scope);
   const [period, setPeriod] = useState<"Week" | "Month">("Week");
-  const [picked, setPicked] = useState("");
 
   const pillar = PILLARS.find(p => p.name === area);
   const pillars = pillar ? [pillar] : [...PILLARS];
@@ -128,7 +127,6 @@ export default function Dynamic({ scope, onClose }: { scope: string; onClose: ()
 
   const charts: Record<(typeof TABS)[number], P[]> = {
     Improving: [
-      daily("Daily points trend", [{ name: "Points", values: points }], "Points"),
       { title: `${period}ly average`, type: "bar", x: period, y: "Average points", labels: keys, series: [{ name: "Average", values: lists.map(avg) }] },
       daily("Moving average", [{ name: "Daily", values: points }, { name: "7-day", values: moving(7) }, { name: "30-day", values: moving(30) }], "Points"),
       daily("Pillar-wise growth", pillars.map(p => ({ name: p.name, values: days.map(d => round((dayScore(d, done, targets, p.id) / p.max) * 100)) })), "Completion %"),
@@ -167,16 +165,6 @@ export default function Dynamic({ scope, onClose }: { scope: string; onClose: ()
       </div>
       <div className="drawer-body" key={tab + area}>
         {charts[tab].map(c => <Plot key={c.title} {...c} colors={colors} />)}
-        {tab === "Consistency" && <figure className="card">
-          <figcaption><b>Consistency heatmap</b></figcaption>
-          <div className="scroll"><div className="heat">
-            {days.map((d, i) => {
-              const text = `${d}: ${rate[i]}%, ${points[i]} points. Done: ${tasks.filter(t => full(t, d)).map(t => t.name).join(", ") || "none"}. Missed: ${tasks.filter(t => !full(t, d)).map(t => t.name).join(", ") || "none"}`;
-              return <button key={d} title={text} aria-label={text} onClick={() => setPicked(text)} style={{ background: colors[0], opacity: 0.15 + rate[i] * 0.0085, gridRowStart: i === 0 ? ((new Date(`${d}T00:00`).getDay() + 6) % 7) + 1 : undefined }} />;
-            })}
-          </div></div>
-          <small>Darker means more tasks done. {picked}</small>
-        </figure>}
       </div>
     </div>
   );

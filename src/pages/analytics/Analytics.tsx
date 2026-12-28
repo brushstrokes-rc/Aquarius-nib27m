@@ -49,7 +49,6 @@ export default function Analytics() {
         <h3>By date</h3><Table head={["Date", "Missed"]} rows={[...counted].reverse().map(d => [d, TASKS.filter(t => taskPoints(t, d, done, targets) < t.points).map(t => t.name).join(", ")])} /></>;
     }
     return <>
-      <Chart scored title="Pillar scores" days={days} series={PILLARS.map((p, i) => series(p.name, i, d => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, p.id))))} />
       <Chart scored agg="max" title="Streak" days={days} series={[series("Streak days", 2, d => stats.history.get(d) ?? null)]} />
       <Table head={["Date", ...PILLARS.map(p => p.name), "Total", "Streak", "Rank"]} rows={days.filter(d => d <= now).reverse().map(d => {
         const s = stats.history.get(d);

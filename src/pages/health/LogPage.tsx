@@ -29,7 +29,7 @@ export const describe = (l: Log) => {
 
 type Mode = "both" | "add" | "dashboard";
 function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
-  const { logs, now, get } = useTracker();
+  const { logs, now, get, done } = useTracker();
   const { date } = useSelectedDate();
   const navigate = useNavigate();
   const [query] = useSearchParams();
@@ -70,6 +70,11 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
     <label>{label}<input type={kind} min={kind === "number" ? 1 : undefined} step="any" defaultValue={value}
       onBlur={e => { if (e.target.value) saveSetting(key, kind === "number" ? Number(e.target.value) : e.target.value).catch(fail); }} /></label>
   );
+  // Sleep table: saved records, plus days only ticked in Daily Tasks (no times, target hours).
+  const logged = new Set(items.map(l => l.date));
+  const ticked = type !== "sleep" ? [] : [...done].filter(([id, v]) => id.startsWith("sleep|") && v && !logged.has(id.slice(6))).map(([id]) => id.slice(6));
+  const rows: { date: string; log?: Log }[] = [...items.map(log => ({ date: log.date, log })), ...ticked.map(date => ({ date, log: undefined }))]
+    .sort((a, b) => b.date.localeCompare(a.date));
   const askChatGPT = () => {
     if (!profile || !maintenance) return;
     const text = `My maintenance is ${maintenance.total} kcal (BMR ${maintenance.bmr} kcal). Weight ${profile.weight} kg, height ${profile.height} cm, age ${profile.age}, ${profile.gender}. Review my diet and suggest improvements.\n${items.slice(0, 7).map(l => `${l.date}: ${describe(l)}`).join("\n")}`;
@@ -109,11 +114,13 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
         </Card>
       )}
       {mode === "dashboard" && <Card title={type === "sleep" ? "Sleep dashboard" : "Diet dashboard"}>
-        {!items.length ? <p>No records yet.</p> : <div className="scroll"><table className="records">
+        {!rows.length ? <p>No records yet.</p> : <div className="scroll"><table className="records">
           <thead><tr>{(type === "sleep" ? ["Date", "Bedtime", "Wake-up", "Hours", "Target"]
             : ["Date", "Weight (kg)", "Calories", "Maintenance", "Protein (g)", "Protein target (g)", "Carbs (g)", "Fats (g)"]
           ).map(h => <th key={h}>{h}</th>)}<th>Actions</th></tr></thead>
-          <tbody>{items.map(l => (
+          <tbody>{rows.map(({ date, log: l }) => !l ? (
+            <tr key={date}>{[date, "--", "--", hours(sleepTarget * 60), `${sleepTarget}h`, "Daily tick"].map((v, i) => <td key={i}>{v}</td>)}</tr>
+          ) : (
             <tr key={l.id}>
               {(type === "sleep" ? [l.date, l.values.bed, l.values.wake, hours(sleepMinutes(l.values)), `${l.target}h`]
                 : [l.date, l.values.weight, l.values.calories, l.values.maintenance || "-", l.values.protein, 2 * Number(l.values.weight), l.values.carbs, l.values.fats]

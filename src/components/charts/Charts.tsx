@@ -50,7 +50,9 @@ function curve(p: Point[]) {
 // Daily: swipe through past and future days. Weekly: weeks of the month. Monthly: smooth line over the month. Yearly: Jan to Dec.
 // scored: break the line on missed and freeze days. Every chart also breaks where there is no record.
 // full: Daily shows all days since tracking started, not only the given range.
-export function Chart({ title, days, series, agg = "avg", scored, full }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max"; scored?: boolean; full?: boolean }) {
+export function Chart({ title, days, series, agg = "avg", scored, full, connect, fit, format }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max"; scored?: boolean; full?: boolean;
+  // connect: join points across days without a record. fit: y axis around the data. format: exact value written on each point.
+  connect?: boolean; fit?: boolean; format?: (v: number) => string }) {
   const data = useTracker();
   const [hidden, setHidden] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>("Daily");
@@ -81,13 +83,16 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
 
   const single = series.length === 1;
   const max = Math.max(1, ...shown.flatMap(s => s.values.map(v => v ?? 0)));
-  const step = niceStep(max), top = step * Math.ceil(max / step);
-  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => Math.round(i * step * 100) / 100);
+  const values = shown.flatMap(s => s.values.filter((v): v is number => v !== null));
+  const floor = fit && values.length ? Math.max(0, Math.floor(Math.min(...values) - 1)) : 0;
+  const step = niceStep(Math.max(1, max - floor)), top = step * Math.ceil(max / step);
+  const ticks = Array.from({ length: Math.ceil((top - floor) / step) + 1 }, (_, i) => Math.round((floor + i * step) * 100) / 100).filter(t => t <= top);
+  const show = format ?? String, axis = format ? 58 : 42;
   const n = Math.max(groups.length, 1);
-  const gap = Math.max(room / n, { Daily: 52, Weekly: 60, Monthly: 22, Yearly: 44 }[mode]);
+  const gap = Math.max(room / n, { Daily: 52, Weekly: 60, Monthly: 22, Yearly: 44 }[mode], format ? 58 : 0);
   const width = Math.floor(gap * n), height = 270, bottom = height - 52;
   const x = (i: number) => (i + 0.5) * gap;
-  const y = (v: number) => bottom - (v / top) * (bottom - 26);
+  const y = (v: number) => bottom - ((v - floor) / (top - floor || 1)) * (bottom - 26);
   const current = groups.reduce((found, g, i) => (g.days.some(d => d <= data.now && d <= end) ? i : found), 0);
 
   // Open at the selected day, with some future days still to the right.
@@ -102,7 +107,7 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
   // Names for important points, only on one-line charts.
   const notes = () => {
     const points = (shown[0]?.values ?? []).flatMap((v, i) => (v === null ? [] : [{ v, i }]));
-    if (!single || points.length < 2) return null;
+    if (format || !single || points.length < 2) return null;
     if (mode === "Weekly") { const a = points[0], b = points[points.length - 1]; return <>{label(a.i, a.v, `Start (${a.v})`, true)}{label(b.i, b.v, `Current (${b.v})`)}</>; }
     if (mode === "Monthly") return null;
     const high = points.reduce((a, p) => (p.v > a.v ? p : a)), low = points.reduce((a, p) => (p.v < a.v ? p : a));
@@ -128,8 +133,8 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
           </label>))}
       </figcaption>
       <div className="graph">
-        <svg width="42" height={height} aria-hidden="true">
-          <g fill="var(--ink)" fontSize="11" textAnchor="end">{ticks.map(t => <text key={t} x="36" y={y(t) + 4}>{t}</text>)}</g>
+        <svg width={axis} height={height} aria-hidden="true">
+          <g fill="var(--ink)" fontSize="11" textAnchor="end">{ticks.map(t => <text key={t} x={axis - 6} y={y(t) + 4}>{show(t)}</text>)}</g>
         </svg>
         <div className="graph-scroll" ref={box}>
           <svg width={width} height={height} role="img" aria-label={title} onPointerLeave={e => e.pointerType === "mouse" && setPicked(undefined)}>
@@ -144,7 +149,7 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
               {shown.map(s => {
                 const lines: number[][] = [[]];
                 s.values.forEach((v, i) => {
-                  if (v === null || broken[i]) lines.push([]);
+                  if (v === null || broken[i]) { if (!connect) lines.push([]); }
                   else lines[lines.length - 1].push(i);
                 });
                 const point = (i: number): Point => [x(i), y(s.values[i]!)];
@@ -152,7 +157,10 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
                   {lines.filter(l => l.length > 1).map(l => <path key={l[0]} fill="none" strokeWidth={mode === "Monthly" ? 3 : 2} d={mode === "Monthly" ? curve(l.map(point)) : `M${l.map(point).join(" L")}`} />)}
                   {s.values.map((v, i) => {
                     if (v === null || (broken[i] && v === 0)) return null;
-                    return <circle key={i} cx={x(i)} cy={y(v)} r={picked === i ? 6 : mode === "Monthly" ? 5 : 4} strokeWidth="1.5" fill={broken[i] ? "var(--panel)" : undefined} />;
+                    return <g key={i}>
+                      <circle cx={x(i)} cy={y(v)} r={picked === i ? 6 : mode === "Monthly" ? 5 : 4} strokeWidth="1.5" fill={broken[i] ? "var(--panel)" : undefined} />
+                      {format && <text x={x(i)} y={y(v) + (shown.indexOf(s) ? 18 : -10)} textAnchor="middle" fontSize="10" stroke="none" fill="var(--ink)">{format(v)}</text>}
+                    </g>;
                   })}
                 </g>;
               })}
@@ -164,7 +172,7 @@ export function Chart({ title, days, series, agg = "avg", scored, full }: { titl
               <rect x={tipX} y="34" width="170" height={26 + 16 * Math.max(shown.length, 1)} rx="6" fill="var(--panel)" stroke="var(--line)" />
               <g fontSize="11" fill="var(--ink)">
                 <text x={tipX + 10} y="51" fontWeight="700">{tip.title}</text>
-                {shown.map((s, k) => <text key={s.name} x={tipX + 10} y={68 + 16 * k}>{s.name}: {s.values[picked!] ?? "no data"}</text>)}
+                {shown.map((s, k) => <text key={s.name} x={tipX + 10} y={68 + 16 * k}>{s.name}: {s.values[picked!] === null ? "no data" : show(s.values[picked!]!)}</text>)}
               </g>
             </g>}
           </svg>

@@ -71,14 +71,18 @@ export default function Analytics() {
     const diet = (key: string) => (d: string) => { const v = on("diet", d)[0]?.values[key]; return v ? Number(v) : null; };
     const sleep = (value: (v: Record<string, string>) => number) => (d: string) => { const l = on("sleep", d)[0]; return l ? Math.round(value(l.values) * 100) / 100 : null; };
     const hour = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60;
+    // A sleep tick from Daily Tasks has no times, so it counts as the target hours.
+    const hours = (d: string) => sleep(v => sleepMinutes(v) / 60)(d) ?? (done.get(`sleep|${d}`) ? data.get<number>("sleepHours") ?? 8 : null);
+    const clock = (v: number) => { const m = Math.round(v * 60) % 1440, h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+    const length = (v: number) => { const m = Math.round(v * 60); return `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`; };
     const names = [...new Set(logs.filter(l => l.type === "workout").map(l => l.values.exercise))];
     const exercise = names.includes(pick) ? pick : names[0];
     const sets = (d: string) => on("workout", d).filter(l => l.values.exercise === exercise).flatMap(l => l.sets ?? []);
     const lift = (value: (s: { weight: number; reps: number }[]) => number) => (d: string) => (sets(d).length ? value(sets(d)) : null);
     const worked = (d: string) => done.has(`muscle|${d}`) || done.has(`cardio|${d}`);
     return <>
-      <Chart title="Sleep hours" days={days} series={[series("Duration", 2, sleep(v => sleepMinutes(v) / 60))]} />
-      <Chart title="Clock time (24+ means after midnight)" days={days} series={[series("Bedtime", 0, sleep(v => hour(v.bed) + (hour(v.bed) < 12 ? 24 : 0))), series("Wake-up", 1, sleep(v => hour(v.wake)))]} />
+      <Chart connect fit format={length} title="Sleep hours" days={days} series={[series("Duration", 2, hours)]} />
+      <Chart connect format={clock} title="Bedtime and wake-up" days={days} series={[series("Bedtime", 0, sleep(v => hour(v.bed) + (hour(v.bed) < 12 ? 24 : 0))), series("Wake-up", 1, sleep(v => hour(v.wake)))]} />
       <Chart title="Calories" days={days} series={[series("Calories", 0, diet("calories")), series("Maintenance", 2, diet("maintenance"))]} />
       <Chart title="Macros (g)" days={days} series={[series("Protein", 1, diet("protein")), series("Carbs", 3, diet("carbs")), series("Fats", 0, diet("fats"))]} />
       <Chart title="Body weight (kg)" days={days} series={[series("Weight", 2, diet("weight"))]} />

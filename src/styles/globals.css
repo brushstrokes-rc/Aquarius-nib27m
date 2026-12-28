@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grote
 button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem .7rem}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-main{padding:1rem;max-width:900px}
+main{padding:1rem;max-width:900px;width:100%;margin:0 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
 .card h2{margin-top:0}
 .card label{display:grid;gap:.3rem;margin-bottom:.8rem;max-width:240px}
@@ -35,11 +35,11 @@ summary{padding:.6rem;border-radius:6px;margin-top:.6rem;cursor:pointer;font-wei
 .thumb{width:72px;height:72px;object-fit:cover;border-radius:6px;margin:4px 4px 0 0}
 textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem}
 .card{min-width:0}
-figure{margin:1rem 0}figure svg{width:100%}
+figure{margin:1rem auto;text-align:center}figure svg{width:100%;display:block;margin:0 auto}figure .chart-head{justify-content:center}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}
 button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
-.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;width:max-content}
+.heat{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:3px;width:max-content;margin:0 auto}
 .heat button{padding:0;border:0;border-radius:3px}
 .boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin:1rem 0}
 .boxes div,.cell{display:flex;flex-direction:column;text-align:center;min-width:90px}
@@ -92,3 +92,11 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .timeline li{position:relative;padding:.4rem 0 .4rem 1.2rem}
 .timeline li::before{content:"";position:absolute;left:-7px;top:.8rem;width:12px;height:12px;border-radius:50%;background:var(--accent)}
 .timeline .task{border:0;padding:.2rem 0}
+.plan-actions{text-align:center}
+.plan-actions .btn{min-width:10rem;text-align:center}
+.entry{border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;margin-top:.5rem;border-left:4px solid var(--plan)}
+.entry.explore{border-left-color:var(--accent)}
+.entry .head{gap:.5rem}
+.chip{border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;font-size:.8rem}
+.entry p{margin:.4rem 0 0}
+.card figure figcaption label{display:inline-flex;align-items:center;gap:.3rem;margin:0 .6rem;max-width:none}

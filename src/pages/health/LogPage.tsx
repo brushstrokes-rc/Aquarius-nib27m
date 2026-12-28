@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import PlanHistory from "../../components/plan/PlanHistory";
 import Card from "../../components/common/Card";
 import { db, saveSetting, type Log } from "../../database/database";
 import { bodyMaintenance, sleepMinutes } from "../../engine/scoring/fromLogs";
@@ -122,7 +123,10 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
           ))}</tbody>
         </table></div>}
       </Card>}
-      {mode === "both" && <Card title="History">
+      {(type === "scope" || type === "explore") && <PlanHistory entries={items}
+        onEdit={l => { reset(l); window.scrollTo(0, 0); }}
+        onDelete={l => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)} />}
+      {mode === "both" && type === "cardio" && <Card title="History">
         {!items.length && <p>No records yet.</p>}
         {items.map(l => (
           <div className="task" key={l.id}>

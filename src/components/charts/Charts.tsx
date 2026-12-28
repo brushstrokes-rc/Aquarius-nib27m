@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { dayState } from "../../engine/scoring/dayState";
+import { useTracker } from "../../hooks/useTracker";
 import { addDays } from "../../utils/dates";
 export type Series = { name: string; color: string; value: (day: string) => number | null };
 const MODES = ["Daily", "Weekly", "Monthly", "Yearly"] as const;
@@ -11,7 +13,7 @@ function buckets(mode: Mode, days: string[]) {
   if (mode === "Daily") return days.map(day => ({ label: String(Number(day.slice(8))), title: day, days: [day] }));
   if (mode === "Weekly") {
     const monday = addDays(end, -((new Date(y, m - 1, d).getDay() + 6) % 7));
-    return Array.from({ length: 8 }, (_, i) => { const s = addDays(monday, (i - 7) * 7); return { label: String(Number(s.slice(8))), title: `Week of ${s}`, days: span(s, addDays(s, 6), end) }; });
+    return Array.from({ length: 8 }, (_, i) => { const s = addDays(monday, (i - 7) * 7); const days = span(s, addDays(s, 6), end), a = Number(s.slice(8)), b = Number(days[days.length - 1].slice(8)); return { label: a === b ? String(a) : `${a}–${b}`, title: `Week of ${s}`, days }; });
   }
   if (mode === "Monthly") return Array.from({ length: 12 }, (_, i) => {
     const first = new Date(y, m - 12 + i, 1), key = `${first.getFullYear()}-${pad(first.getMonth() + 1)}`;
@@ -19,10 +21,16 @@ function buckets(mode: Mode, days: string[]) {
   });
   return Array.from({ length: 5 }, (_, i) => { const year = String(y - 4 + i); return { label: year, title: year, days: span(`${year}-01-01`, `${year}-12-31`, end) }; });
 }
-export function Chart({ title, days, series, agg = "avg" }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max" }) {
+// scored: break the line on missed and freeze days. Every chart also breaks where there is no record.
+export function Chart({ title, days, series, agg = "avg", scored }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max"; scored?: boolean }) {
+  const data = useTracker();
   const [hidden, setHidden] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>("Daily");
-  const groups = days.length ? buckets(mode, days) : [];
+  const all = days.length ? buckets(mode, days) : [];
+  // Start at the tracking start date (or earlier, if older records were added).
+  const first = all.findIndex(g => g.days.some(d => d >= data.start || series.some(s => s.value(d) !== null)));
+  const groups = first < 0 ? [] : all.slice(first);
+  const broken = groups.map(g => !!scored && g.days.every(d => ["missed", "frozen"].includes(dayState(d, data).kind)));
   const shown = series.filter(s => !hidden.includes(s.name)).map(s => ({ ...s, values: groups.map(g => {
     const list = g.days.map(s.value).filter((v): v is number => v !== null);
     if (!list.length) return null;
@@ -30,10 +38,10 @@ export function Chart({ title, days, series, agg = "avg" }: { title: string; day
     return Math.round((agg === "max" ? Math.max(...list) : agg === "sum" ? total : total / list.length) * 100) / 100;
   }) }));
   const max = Math.max(1, ...shown.flatMap(s => s.values.map(v => v ?? 0)));
-  const x = (i: number) => 45 + i * (535 / Math.max(groups.length - 1, 1));
+  const x = (i: number) => 45 + (i + 0.5) * (535 / Math.max(groups.length, 1));
   const y = (v: number) => 170 - (v / max) * 155;
   const step = Math.ceil(groups.length / 16);
-  const note = mode === "Daily" ? `${days[0]} to ${days[days.length - 1]}` : agg === "avg" ? "Average per day" : agg === "sum" ? "Total" : "Highest";
+  const note = !groups.length ? "No data yet" : mode === "Daily" ? `${groups[0].days[0]} to ${days[days.length - 1]}` : agg === "avg" ? "Average per day" : agg === "sum" ? "Total" : "Highest";
   return (
     <figure>
       <figcaption>
@@ -53,10 +61,16 @@ export function Chart({ title, days, series, agg = "avg" }: { title: string; day
           {groups.map((g, i) => (groups.length - 1 - i) % step === 0 && <text key={g.title} x={x(i)} y="186" textAnchor="middle">{g.label}</text>)}</g>
         <g key={mode} className="plot">
           {shown.map(s => {
-            const points = s.values.flatMap((v, i) => (v === null ? [] : [{ v, i }]));
+            const lines: string[][] = [[]];
+            s.values.forEach((v, n) => {
+              if (v === null || broken[n]) lines.push([]);
+              else lines[lines.length - 1].push(`${x(n)},${y(v)}`);
+            });
             return <g key={s.name} stroke={s.color} fill={s.color}>
-              <polyline fill="none" strokeWidth="2" points={points.map(p => `${x(p.i)},${y(p.v)}`).join(" ")} />
-              {points.map(p => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r="3"><title>{`${groups[p.i].title}: ${s.name} ${p.v}`}</title></circle>)}
+              {lines.filter(l => l.length > 1).map(l => <polyline key={l[0]} fill="none" strokeWidth="2" points={l.join(" ")} />)}
+              {s.values.map((v, n) => v !== null && !(broken[n] && v === 0) && (
+                <circle key={n} cx={x(n)} cy={y(v)} r="3" fill={broken[n] ? "var(--panel)" : undefined}><title>{`${groups[n].title}: ${s.name} ${v}`}</title></circle>
+              ))}
             </g>;
           })}
         </g>

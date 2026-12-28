@@ -47,8 +47,8 @@ export default function Analytics() {
         <h3>By date</h3><Table head={["Date", "Missed"]} rows={[...counted].reverse().map(d => [d, TASKS.filter(t => taskPoints(t, d, done, targets) < t.points).map(t => t.name).join(", ")])} /></>;
     }
     return <>
-      <Chart title="Pillar scores" days={days} series={PILLARS.map((p, i) => series(p.name, i, d => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, p.id))))} />
-      <Chart agg="max" title="Streak" days={days} series={[series("Streak days", 2, d => stats.history.get(d) ?? null)]} />
+      <Chart scored title="Pillar scores" days={days} series={PILLARS.map((p, i) => series(p.name, i, d => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, p.id))))} />
+      <Chart scored agg="max" title="Streak" days={days} series={[series("Streak days", 2, d => stats.history.get(d) ?? null)]} />
       <Table head={["Date", ...PILLARS.map(p => p.name), "Total", "Streak", "Rank"]} rows={days.filter(d => d <= now).reverse().map(d => {
         const s = stats.history.get(d);
         return [d, ...PILLARS.map(p => dayScore(d, done, targets, p.id)), dayScore(d, done, targets), s ?? "-", s === undefined ? "-" : RANKS[rankIndex(s)][1]];
@@ -104,7 +104,7 @@ export default function Analytics() {
     return <>
       {select("Subject or skill", subjects, chosen, setPick)}
       <p>Total in range: <b>{list.reduce((a, s) => a + s.minutes, 0)} min</b></p>
-      <Chart agg="sum" title="Study minutes" days={days} series={[series("Minutes", 2, d => (d > now ? null : minutes(d)))]} />
+      <Chart agg="sum" title="Study minutes" days={days} series={[series("Minutes", 2, d => (d > now ? null : minutes(d) || null))]} />
       <Heatmap days={days} state={d => (studied(d) ? "done" : frozen(d) ? "rest" : tracked(d) ? "missed" : "none")} detail={d => `${d}: ${minutes(d)} min`} />
       <div className="boxes">{list.map(s => <div key={s.id}><b>{s.unit || s.subject}</b><span>{s.topic || s.type}</span><small>{s.date.slice(5)}</small></div>)}</div>
       <Table head={["Date", "Subject", "Unit", "Topic", "Minutes"]} rows={list.map(s => [s.date, s.subject, s.unit, s.topic, s.minutes])} />

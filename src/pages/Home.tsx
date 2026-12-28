@@ -19,7 +19,7 @@ export default function Home() {
   const grade = rankIndex(stats.streak), next = RANKS[grade + 1];
   const pendingOn = (d: string) => TASKS.filter(t => taskPoints(t, d, done, targets) < t.points);
   const pending = pendingOn(date);
-  const days = Array.from({ length: 14 }, (_, i) => addDays(date, i - 13));
+  const days = Array.from({ length: 60 }, (_, i) => addDays(date, i - 59));
   const value = (d: string, pillar?: (typeof PILLARS)[number]["id"]) => (d > now || (d < start && !dayScore(d, done, targets)) ? null : dayScore(d, done, targets, pillar));
   return (
     <div className="stack">
@@ -34,11 +34,10 @@ export default function Home() {
       <Card title={pending.length ? `${pending.length} tasks left` : "All tasks done"}>
         {(!targets.syllabus || !targets.skill) && <p><Link to="/settings">Set your study minutes</Link> so study can score.</p>}
         <div className="pending">{pending.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}</div>
-        <p><Link to="/daily">Open daily tasks</Link></p>
       </Card>
       <Card title={`${dayScore(date, done, targets)} / 100 points`}>
-        <Chart title="Total per day" days={days} series={[{ name: "Total", color: "var(--accent)", value: d => value(d) }]} />
-        <Chart title="Pillars per day" days={days} series={PILLARS.map((p, i) => ({ name: p.name, color: HUES[i], value: (d: string) => value(d, p.id) }))} />
+        <Chart scored title="Total per day" days={days} series={[{ name: "Total", color: "var(--accent)", value: d => value(d) }]} />
+        <Chart scored title="Pillars per day" days={days} series={PILLARS.map((p, i) => ({ name: p.name, color: HUES[i], value: (d: string) => value(d, p.id) }))} />
       </Card>
       <Card title="Consistency calendar">
         <p><small>Darker green means more points. Red is missed, blue is a freeze day.</small></p>

@@ -50,9 +50,9 @@ function curve(p: Point[]) {
 // Daily: swipe through past and future days. Weekly: weeks of the month. Monthly: smooth line over the month. Yearly: Jan to Dec.
 // scored: break the line on missed and freeze days. Every chart also breaks where there is no record.
 // full: Daily shows all days since tracking started, not only the given range.
-export function Chart({ title, days, series, agg = "avg", scored, full, connect, fit, format }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max"; scored?: boolean; full?: boolean;
+export function Chart({ title, days, series, agg = "avg", scored, full, connect, fit, format, bars }: { title: string; days: string[]; series: Series[]; agg?: "avg" | "sum" | "max"; scored?: boolean; full?: boolean;
   // connect: join points across days without a record. fit: y axis around the data. format: exact value written on each point.
-  connect?: boolean; fit?: boolean; format?: (v: number) => string }) {
+  connect?: boolean; fit?: boolean; format?: (v: number) => string; bars?: boolean }) {
   const data = useTracker();
   const [hidden, setHidden] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>("Daily");
@@ -146,7 +146,10 @@ export function Chart({ title, days, series, agg = "avg", scored, full, connect,
             ))}</g>
             {tip && <path d={`M${x(picked!)} 10V${bottom}`} stroke="var(--ink)" opacity="0.4" />}
             <g key={mode} className="plot">
-              {shown.map(s => {
+              {bars ? shown.map((s, k) => {
+                const w = (gap * 0.7) / shown.length;
+                return s.values.map((v, i) => v !== null && <rect key={`${s.name}-${i}`} x={x(i) - gap * 0.35 + k * w + 1} y={y(v)} width={Math.max(w - 2, 2)} height={bottom - y(v)} rx="3" fill={s.color} />);
+              }) : shown.map(s => {
                 const lines: number[][] = [[]];
                 s.values.forEach((v, i) => {
                   if (v === null || broken[i]) { if (!connect) lines.push([]); }
@@ -159,7 +162,7 @@ export function Chart({ title, days, series, agg = "avg", scored, full, connect,
                     if (v === null || (broken[i] && v === 0)) return null;
                     return <g key={i}>
                       <circle cx={x(i)} cy={y(v)} r={picked === i ? 6 : mode === "Monthly" ? 5 : 4} strokeWidth="1.5" fill={broken[i] ? "var(--panel)" : undefined} />
-                      {format && <text x={x(i)} y={y(v) + (shown.indexOf(s) ? 18 : -10)} textAnchor="middle" fontSize="10" stroke="none" fill="var(--ink)">{format(v)}</text>}
+                      {format && <text x={x(i)} y={y(v) + (shown.some((o, k) => o.name !== s.name && o.values[i] !== null && (o.values[i]! > v || (o.values[i] === v && k < shown.indexOf(s)))) ? 18 : -10)} textAnchor="middle" fontSize="10" stroke="none" fill="var(--ink)">{format(v)}</text>}
                     </g>;
                   })}
                 </g>;

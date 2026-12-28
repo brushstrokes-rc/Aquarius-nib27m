@@ -23,6 +23,7 @@ export default function Analytics() {
   const [custom, setCustom] = useState({ from: addDays(now, -13), to: now });
   const [invert, setInvert] = useState(false);
   const [pick, setPick] = useState("");
+  const [setNo, setSetNo] = useState("Set 1");
   const [dynamic, setDynamic] = useState(false);
   const to = size === "custom" ? custom.to : date;
   const from = size === "custom" ? custom.from : addDays(to, 1 - Number(size));
@@ -79,11 +80,17 @@ export default function Analytics() {
     const exercise = names.includes(pick) ? pick : names[0];
     const sets = (d: string) => on("workout", d).filter(l => l.values.exercise === exercise).flatMap(l => l.sets ?? []);
     const lift = (value: (s: { weight: number; reps: number }[]) => number) => (d: string) => (sets(d).length ? value(sets(d)) : null);
+    // One set of the chosen workout. If a day has two saved sessions, the latest one counts.
+    const mine = logs.filter(l => l.type === "workout" && l.values.exercise === exercise);
+    const setNames = Array.from({ length: Math.max(1, ...mine.map(l => l.sets?.length ?? 0)) }, (_, i) => `Set ${i + 1}`);
+    const chosen = setNames.includes(setNo) ? setNo : setNames[0];
+    const oneSet = (key: "weight" | "reps") => (d: string) => mine.filter(l => l.date === d).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.sets?.[setNames.indexOf(chosen)]?.[key] ?? null;
     const worked = (d: string) => done.has(`muscle|${d}`) || done.has(`cardio|${d}`);
     return <>
       <Chart connect fit format={length} title="Sleep hours" days={days} series={[series("Duration", 2, hours)]} />
       <Chart connect format={clock} title="Bedtime and wake-up" days={days} series={[series("Bedtime", 0, sleep(v => hour(v.bed) + (hour(v.bed) < 12 ? 24 : 0))), series("Wake-up", 1, sleep(v => hour(v.wake)))]} />
       <Chart title="Calories" days={days} series={[series("Calories", 0, diet("calories")), series("Maintenance", 2, diet("maintenance"))]} />
+      <Chart bars title="Calorie target vs actual (kcal)" days={days} series={[{ name: "Target", color: "#4f8ff7", value: diet("maintenance") }, { name: "Actual", color: "#5cbf78", value: diet("calories") }]} />
       <Chart title="Macros (g)" days={days} series={[series("Protein", 1, diet("protein")), series("Carbs", 3, diet("carbs")), series("Fats", 0, diet("fats"))]} />
       <Chart title="Body weight (kg)" days={days} series={[series("Weight", 2, diet("weight"))]} />
       <h3>Workout</h3>
@@ -92,8 +99,8 @@ export default function Analytics() {
       <Chart agg="sum" title="Cardio minutes" days={days} series={[series("Minutes", 1, d => { const c = on("cardio", d); return c.length ? c.reduce((a, l) => a + Number(l.values.minutes), 0) : null; })]} />
       {exercise ? <>
         {select("Exercise", names, exercise, setPick)}
-        <Chart agg="max" title="Best weight (kg)" days={days} series={[series("Weight", 0, lift(s => Math.max(...s.map(x => x.weight))))]} />
-        <Chart agg="sum" title="Total reps" days={days} series={[series("Reps", 1, lift(s => s.reduce((a, x) => a + x.reps, 0)))]} />
+        {select("Set", setNames, chosen, setSetNo)}
+        <Chart connect agg="max" format={String} title={`${exercise}: ${chosen}`} days={days} series={[{ name: "Weight (kg)", color: "#4f8ff7", value: oneSet("weight") }, { name: "Reps", color: "#5cbf78", value: oneSet("reps") }]} />
         <Chart agg="sum" title="Volume (kg)" days={days} series={[series("Volume", 2, lift(s => s.reduce((a, x) => a + x.weight * x.reps, 0)))]} />
         <Table head={["Date", "Sets"]} rows={[...days].reverse().filter(d => sets(d).length).map(d => [d, sets(d).map(s => `${s.weight}kg x ${s.reps}`).join(", ")])} />
       </> : <p>No exercises saved yet.</p>}

@@ -11,7 +11,7 @@ export default function Topbar({ toggle }: { toggle: () => void }) {
   const { date, setDate } = useSelectedDate();
   const { theme, setTheme } = useTheme();
   const { stats } = useTracker();
-  const title = NAV.find(([p]) => p === pathname || (p !== "/" && pathname.startsWith(p + "/")))?.[1] ?? "AHSP";
+  const title = NAV.find(([p]) => p === pathname || (p !== "/" && pathname.startsWith(p + "/")))?.[1] ?? "Xyron";
   return (
     <header className="topbar">
       <button className="menu" onClick={toggle} aria-label="Toggle menu">☰</button>

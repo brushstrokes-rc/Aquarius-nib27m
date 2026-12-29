@@ -5,6 +5,9 @@ import "./styles/globals.css";
 import "./styles/themes.css";
 import "./styles/home.css";
 
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+
 ReactDOM.createRoot(
   document.getElementById("root")!
 ).render(

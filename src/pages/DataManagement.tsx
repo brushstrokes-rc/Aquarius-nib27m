@@ -45,7 +45,7 @@ export default function DataManagement() {
     return "Backup restored.";
   });
   const reset = () => {
-    if (!window.confirm("Delete ALL AHSP data in this browser? Export a backup first.")) return;
+    if (!window.confirm("Delete ALL Xyron data in this browser? Export a backup first.")) return;
     if (window.prompt('Type DELETE to confirm') !== "DELETE") return;
     run("Deleting…", async () => {
       await db.transaction("rw", db.tables, async () => {

@@ -2,7 +2,13 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { getTheme } from "./themeRegistry";
 export { THEMES } from "./themeRegistry";
 const Ctx = createContext({ theme: "minimal", setTheme: (_: string) => {} });
-const load = () => { try { return getTheme(localStorage.getItem("ahsp-theme") ?? "").id; } catch { return "minimal"; } };
+// Neon is applied once to everyone; after that the chosen theme is kept.
+const load = () => {
+  try {
+    if (!localStorage.getItem("xyron-neon")) { localStorage.setItem("xyron-neon", "1"); return "neon"; }
+    return getTheme(localStorage.getItem("ahsp-theme") ?? "").id;
+  } catch { return "neon"; }
+};
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState(load);
   useEffect(() => {

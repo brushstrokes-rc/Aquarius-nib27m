@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./app";
 import "./styles/globals.css";
 import "./styles/themes.css";
+import "./styles/neon.css";
 import "./styles/home.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)

@@ -132,7 +132,7 @@ export default function Analytics() {
     <Card title={`${tab} analytics`}>
       <p><button className="btn" onClick={() => setDynamic(true)}>Dynamic data</button></p>
       {dynamic && <Dynamic scope={tab} onClose={() => setDynamic(false)} />}
-      <p>{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => { setTab(t); setPick(""); }}>{t}</button>)}</p>
+      <p className="tabrow">{TABS.map(t => <button key={t} aria-pressed={t === tab} onClick={() => { setTab(t); setPick(""); }}>{t}</button>)}</p>
       <label>Range<select value={size} onChange={e => setSize(e.target.value)}>
         <option value="7">Weekly</option><option value="30">Monthly</option><option value="182">Six months</option><option value="custom">Custom</option>
       </select></label>

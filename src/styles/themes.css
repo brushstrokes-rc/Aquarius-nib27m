@@ -1,23 +1,13 @@
 :root{--radius:8px;--font:"Bricolage Grotesque",system-ui,sans-serif;--head:var(--font);--shadow:0 1px 3px #0001;--pattern:none}
 :root[data-theme="futuristic"]{color-scheme:dark;--bg:#050b14;--panel:#0b1626;--ink:#d8f6ff;--line:#17506a;--accent:#29e0ff;--radius:2px;--font:"Exo 2",sans-serif;--head:"Orbitron",sans-serif;--shadow:0 0 18px #29e0ff33;
   --pattern:linear-gradient(#29e0ff12 1px,transparent 1px),linear-gradient(90deg,#29e0ff12 1px,transparent 1px)}
-:root[data-theme="fantasy"]{color-scheme:dark;--bg:#1a1026;--panel:#281a38;--ink:#f6ead2;--line:#7a5c2e;--accent:#e6b450;--radius:16px;--font:"EB Garamond",serif;--head:"Cinzel",serif;--shadow:0 6px 24px #0008;
-  --pattern:radial-gradient(circle,#e6b45044 1px,transparent 2px)}
-:root[data-theme="retro"]{color-scheme:light;--bg:#f3d9a4;--panel:#fff3d6;--ink:#2b1b12;--line:#2b1b12;--accent:#c8412d;--radius:0px;--font:"Space Mono",monospace;--head:var(--font);--shadow:5px 5px 0 #2b1b12;
-  --pattern:repeating-linear-gradient(0deg,#2b1b120d 0 2px,transparent 2px 5px)}
-:root[data-theme="nature"]{color-scheme:light;--bg:#e6efe0;--panel:#f9fbf4;--ink:#1f3324;--line:#b4c9a6;--accent:#2f7d46;--radius:22px;--font:"Nunito",sans-serif;--head:"Fraunces",serif;--shadow:0 8px 20px #2f7d4622;
-  --pattern:radial-gradient(ellipse at 20% 30%,#2f7d4618 0 40px,transparent 41px)}
 body{font-family:var(--font);background-image:var(--pattern);background-size:44px 44px}
-:root[data-theme="nature"] body{background-size:320px 260px}
 h1,h2,h3,.brand{font-family:var(--head)}
 .card{border-radius:var(--radius);box-shadow:var(--shadow)}
 button,input,select,textarea,.sidebar a,summary{border-radius:var(--radius)}
 button{transition:transform .15s,box-shadow .15s}
 button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--accent)}
-:root[data-theme="retro"] :is(button,.card){border:2px solid var(--line)}
-:root[data-theme="retro"] button:active{transform:translate(3px,3px)}
 :root[data-theme="futuristic"] button:hover:not(:disabled){box-shadow:0 0 12px var(--accent)}
-:root[data-theme="fantasy"] .card{border-width:3px;border-style:double}
 .activity{background:color-mix(in srgb,#e0662a 30%,var(--panel))}
 .health{background:color-mix(in srgb,#1f9d6b 30%,var(--panel))}
 .study{background:color-mix(in srgb,#4f6bf0 30%,var(--panel))}
@@ -78,3 +68,17 @@ main,.shell>div,figure{min-width:0}
 .pending.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pending.three a,.pending.two a,.pending.three a:hover,.pending.two a:hover{flex-direction:column;justify-content:center;gap:.1rem;height:4rem;padding:.3rem .15rem;text-align:center;font-size:.8rem;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;transform:none}
 @media(max-width:700px){main{padding-left:20px;padding-right:20px}}
+/* keep chart controls steady inside the wider margin */
+.segment{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:22rem}
+.segment button,.segment button:hover:not(:disabled),.segment button[aria-pressed=true]{padding:.45rem 0;min-width:0;font-size:.85rem}
+figcaption>label{white-space:nowrap}
+@media(max-width:700px){
+  figcaption{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;align-items:center}
+  figcaption>.chart-head{grid-column:1/-1;justify-content:center}
+  .card figure figcaption>label{margin:0;display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.8rem}
+  .card figure figcaption>label:only-of-type{grid-column:1/-1}
+}
+/* the five analytics tabs always stay on one line */
+.tabrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}
+.tabrow button{min-width:0;padding:.55rem 0;font-size:.76rem;white-space:nowrap;transform:none}
+.tabrow button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:0 0 10px var(--accent)}

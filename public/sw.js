@@ -1,5 +1,5 @@
 // Makes Xyron installable and usable offline. Your data stays in IndexedDB, not here.
-const CACHE = "xyron-v3";
+const CACHE = "xyron-v5";
 
 // Save the page only after all its files are saved
 async function update() {
@@ -8,7 +8,7 @@ async function update() {
   if (!page.ok) return page;
   const html = await page.clone().text();
   for (const [, file] of html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g))
-    if (!(await cache.match(file))) await cache.add(file);
+    if (!(await cache.match(file, { ignoreVary: true }))) await cache.add(file);
   await cache.put("./", page.clone());
   return page;
 }
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (e) => {
   }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req);
+    const hit = await cache.match(req, { ignoreVary: true });
     if (hit) return hit;
     const res = await fetch(req);
     if (res.ok || res.type === "opaque") cache.put(req, res.clone());

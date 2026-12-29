@@ -11,7 +11,7 @@ import { RANKS, rankIndex } from "../engine/streaks/streak";
 import { useSelectedDate } from "../hooks/useSelectedDate";
 import { useTracker } from "../hooks/useTracker";
 import { addDays } from "../utils/dates";
-const HUES = ["#e0662a", "#1f9d6b", "#2f4bd8", "#b8920a"];
+const HUES = ["var(--c1,#e0662a)", "var(--c2,#1f9d6b)", "var(--c3,#2f4bd8)", "var(--c4,#b8920a)"];
 export default function Home() {
   const data = useTracker();
   const { done, targets, stats, now, start } = data;
@@ -36,7 +36,7 @@ export default function Home() {
         {PILLARS.map(p => {
           const tasks = pending.filter(t => t.pillar === p.id);
           return !!tasks.length && <div key={p.id} className={`pending ${p.id === "activity" || p.id === "health" ? "three" : "two"}`}>
-            {tasks.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name.replace("/", "/\u200b")}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}
+            {tasks.map(t => <Link key={t.id} data-task={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name.replace("/", "/\u200b")}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}
           </div>;
         })}
       </Card>

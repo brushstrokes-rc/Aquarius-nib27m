@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { gsap, useGSAP } from "../../animations/gsapConfig";
 import { useTheme } from "../../themes/ThemeProvider";
-import { getTheme } from "../../themes/themeRegistry";
 import BottomNav from "./BottomNav";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
@@ -13,7 +12,7 @@ export default function AppShell() {
   const { theme } = useTheme();
   useGSAP(() => {
     gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(main.current, { ...getTheme(theme).enter, opacity: 0, duration: 0.45, clearProps: "transform" });
+      gsap.from(main.current, { opacity: 0.4, duration: 0.12, clearProps: "opacity" });
     });
   }, { dependencies: [pathname, theme], revertOnUpdate: true });
   return (

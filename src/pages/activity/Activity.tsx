@@ -13,7 +13,7 @@ export default function Activity() {
       {TASKS.filter(t => t.pillar === "activity").map(t => (
         <Card key={t.id} title={t.name}>
           <p>{taskPoints(t, date, data.done, data.targets)} / {t.points} points. {data[CONFIG[t.id].table].length} records.</p>
-          <Link to={`/activity/${t.id}`}>Open {t.name}</Link>
+          <Link className="page-btn primary" to={`/activity/${t.id}`}>Open {t.name}</Link>
         </Card>
       ))}
     </div>

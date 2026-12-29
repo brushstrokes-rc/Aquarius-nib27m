@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap");
 :root{color-scheme:light;--bg:#eef1f6;--panel:#fff;--ink:#17213a;--line:#c9d1e0;--accent:#2f4bd8;--activity:#ffb38a;--health:#8fd9b6;--study:#a9b8ff;--plan:#f2d46b}
 :root[data-theme="night"]{color-scheme:dark;--bg:#121a30;--panel:#1b2644;--ink:#e8ecf8;--line:#34416a;--accent:#8fa2ff;--activity:#8a4a2c;--health:#22684a;--study:#3c4a9e;--plan:#74601a}
 *{box-sizing:border-box}

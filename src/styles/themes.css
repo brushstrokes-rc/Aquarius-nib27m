@@ -64,3 +64,11 @@ main,.shell>div,figure{min-width:0}
   .scrim{display:block;position:fixed;inset:0;z-index:5;background:#0009}
   .popup{z-index:7;bottom:calc(4.5rem + env(safe-area-inset-bottom))}
 }
+.tiles a{min-width:0;font-weight:700;overflow-wrap:anywhere}
+.page-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:700}
+@media(max-width:700px){
+  .tiles.rows{grid-template-columns:1fr}
+  .page-btn.primary{display:block;text-align:center;padding:.8rem}
+  .picker .popup{bottom:calc(4.5rem + env(safe-area-inset-bottom));max-height:calc(100dvh - 9rem);overflow-y:auto}
+  .picker .popup>button{width:100%;margin-top:.5rem}
+}

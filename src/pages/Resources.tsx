@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import Card from "../components/common/Card";
 import Thumb from "../components/common/Thumb";
 import { useTracker } from "../hooks/useTracker";
@@ -14,7 +13,6 @@ export default function Resources() {
         <div className="tiles">{TOOLS.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div>
       </Card>
       <Card title="Study material">
-        <p><Link to="/study/subjects">+ Add or edit material</Link></p>
         {!subjects.length && <p>Add your subjects to see syllabus, PYQs and practical images here.</p>}
         {subjects.map(s => {
           const syllabus = s.files.filter(f => f.type.startsWith("image/"));

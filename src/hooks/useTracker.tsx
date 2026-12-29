@@ -1,5 +1,5 @@
 import { splitPracticals } from "../database/database";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { liveQuery } from "dexie";
 import { db, type Completion, type Entry, type Exercise, type Freeze, type Kind, type Log, type Session, type Subject, type StudyTargets } from "../database/database";
 import { ticksFromLog } from "../engine/scoring/fromLogs";
@@ -54,8 +54,9 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
       .subscribe({ next: setRaw, error: () => setFailed(true) });
     return () => { clearInterval(timer); sub.unsubscribe(); };
   }, []);
+  const value = useMemo(() => raw && derive(raw, now), [raw, now]);
   if (failed) return <p role="alert">Could not open browser storage.</p>;
-  if (!raw) return <p>Loading…</p>;
-  return <Ctx.Provider value={derive(raw, now)}>{children}</Ctx.Provider>;
+  if (!value) return <p>Loading…</p>;
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 export const useTracker = () => useContext(Ctx)!;

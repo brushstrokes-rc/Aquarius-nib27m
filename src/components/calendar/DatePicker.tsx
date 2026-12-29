@@ -18,7 +18,8 @@ export default function DatePicker() {
   return (
     <div className="picker" ref={box}>
       <button aria-expanded={open} aria-label="Selected date" onClick={() => setOpen(!open)}>
-        📅 {new Date(`${date}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+        <span className="long-date">📅 {new Date(`${date}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
+        <span className="short-date">📅 {new Date(`${date}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
       </button>
       {open && <div className="popup card">
         <MonthGrid date={date} cell={d => <button key={d} className={`mini ${dayState(d, data).kind}${d === date ? " picked" : ""}${d === data.now ? " now" : ""}`}

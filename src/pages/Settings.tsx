@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import DataManagement from "./DataManagement";
+import { THEMES, useTheme } from "../themes/ThemeProvider";
 import Card from "../components/common/Card";
 import { db, saveSetting } from "../database/database";
 import { useTracker } from "../hooks/useTracker";
 export default function Settings() {
+  const { theme, setTheme } = useTheme();
   const { targets, qualify, start, freezes } = useTracker();
   const [status, setStatus] = useState("");
   const [freezeStatus, setFreezeStatus] = useState("");
@@ -56,6 +58,11 @@ export default function Settings() {
         {freezes.map(x => <p key={x.id}>{x.start} to {x.end}: {x.reason}{" "}
           <button onClick={() => window.confirm("Remove this freeze?") &&
             db.freezes.delete(x.id!).catch(() => setFreezeStatus("Could not remove."))}>Remove</button></p>)}
+      </Card>
+      <Card title="Theme">
+        <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)}>
+          {THEMES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
       </Card>
       <DataManagement />
     </div>

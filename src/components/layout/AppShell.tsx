@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { gsap, useGSAP } from "../../animations/gsapConfig";
 import { useTheme } from "../../themes/ThemeProvider";
 import { getTheme } from "../../themes/themeRegistry";
+import BottomNav from "./BottomNav";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 export default function AppShell() {
@@ -21,6 +22,8 @@ export default function AppShell() {
       <div>
         <Topbar toggle={() => setOpen(o => !o)} />
         <main ref={main}><Outlet /></main>
+        <BottomNav />
+        {open && <div className="scrim" onClick={() => setOpen(false)} />}
       </div>
     </div>
   );

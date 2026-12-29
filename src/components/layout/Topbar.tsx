@@ -13,12 +13,12 @@ export default function Topbar({ toggle }: { toggle: () => void }) {
   const { stats } = useTracker();
   const title = NAV.find(([p]) => p === pathname || (p !== "/" && pathname.startsWith(p + "/")))?.[1] ?? "Xyron";
   return (
-    <header className="topbar">
+    <header className={pathname === "/" ? "topbar home" : "topbar"}>
       <button className="menu" onClick={toggle} aria-label="Toggle menu">☰</button>
       <h1>{title}</h1>
-      <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">‹</button>
+      <button className="day-step" onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">‹</button>
       <DatePicker />
-      <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day">›</button>
+      <button className="day-step" onClick={() => setDate(addDays(date, 1))} aria-label="Next day">›</button>
       <button onClick={() => setDate(today())}>Today</button>
       <select aria-label="Theme" value={theme} onChange={e => setTheme(e.target.value)}>
         {THEMES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}

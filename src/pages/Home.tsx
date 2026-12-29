@@ -32,7 +32,7 @@ export default function Home() {
         <div className="stats">{([["Streak", stats.streak], ["Highest", stats.highest], ["Days done", stats.total]] as const).map(([k, v]) => <span key={k}><b>{v}</b>{k}</span>)}</div>
       </section>
       <Card title={pending.length ? `${pending.length} tasks left` : "All tasks done"}>
-        {(!targets.syllabus || !targets.skill) && <p><Link to="/settings">Set your study minutes</Link> so study can score.</p>}
+        {(!targets.syllabus || !targets.skill) && <p className="study-hint"><Link to="/settings">Set your study minutes</Link> so study can score.</p>}
         <div className="pending">{pending.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}</div>
       </Card>
       <Card title={`${dayScore(date, done, targets)} / 100 points`}>

@@ -12,6 +12,7 @@ import Plan from "./pages/plan/Plan";
 import Analytics from "./pages/analytics/Analytics";
 import Daily from "./pages/Daily";
 import Home from "./pages/Home";
+import Resources from "./pages/Resources";
 import { TrackerProvider } from "./hooks/useTracker";
 import Settings from "./pages/Settings";
 import { ThemeProvider } from "./themes/ThemeProvider";
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="study/subjects" element={<Subjects />} />
           <Route path="plan" element={<Plan />} />
           <Route path="plan/:kind" element={<LogPage />} />
+          <Route path="resources" element={<Resources />} />
           <Route path="settings" element={<Settings />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="*" element={<Navigate to="/" replace />} />

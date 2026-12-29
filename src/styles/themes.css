@@ -37,3 +37,30 @@ input,select,textarea{max-width:100%;min-width:0}
 .card label{grid-template-columns:minmax(0,1fr)}
 main,.shell>div,figure{min-width:0}
 @media(max-width:700px){.shell{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.topbar.home .day-step{display:none}}
+.bottom-nav,.scrim,.short-date{display:none}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.tiles a{padding:1rem .3rem;text-align:center;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
+.resource{border-top:1px solid var(--line);padding:.7rem 0}
+.resource .file{display:block;width:100%;text-align:left;margin:.3rem 0;overflow-wrap:anywhere}
+/* phone: app bar on top, tabs at the bottom, drawer for the rest */
+@media(max-width:700px){
+  .topbar{position:sticky;top:0;z-index:3;flex-wrap:nowrap;gap:.3rem;background:var(--panel);padding:calc(.5rem + env(safe-area-inset-top)) .6rem .5rem}
+  .topbar h1{flex:1;flex-basis:0;min-width:0;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar>button:not(.menu):not(.day-step),.topbar>select,.topbar>span,.long-date,.study-hint{display:none}
+  .short-date{display:inline;white-space:nowrap}
+  main{padding:.7rem .7rem calc(5.5rem + env(safe-area-inset-bottom))}
+  .card{border-radius:16px}
+  button,select,input{border-radius:10px;font-size:16px}
+  .pending{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  .bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--panel);border-top:1px solid var(--line);padding:.35rem 0 calc(.35rem + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:grid;justify-items:center;gap:.15rem;font-size:.72rem;color:inherit;text-decoration:none;opacity:.65}
+  .bottom-nav a.active{color:var(--accent);opacity:1;font-weight:700}
+  .bottom-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sidebar{inset:0 25% 0 0;z-index:6;overflow-y:auto;padding-top:calc(1rem + env(safe-area-inset-top))}
+  .sidebar.open{display:flex;box-shadow:none}
+  .sidebar a{padding:.9rem .8rem}
+  .sidebar a.in-tabs{display:none}
+  .scrim{display:block;position:fixed;inset:0;z-index:5;background:#0009}
+  .popup{z-index:7;bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+}

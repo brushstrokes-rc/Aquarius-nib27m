@@ -11,7 +11,7 @@
   .stack>.card:nth-of-type(4n+4) h2{color:#6fb4ff;text-shadow:0 0 14px #5b8cff88}
   .stack>.card.profile h2.grade{background:linear-gradient(90deg,#ff8ac4,#c79bff,#8fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #c060ff99)}
   .gem-stage{filter:drop-shadow(0 0 18px #8a6bffaa)}
-  .facet{background:linear-gradient(160deg,#fff,#7ff0ff 30%,#b98bff 65%,#ff7ac8)}
+  .gem-stage .s2{stop-color:#7ff0ff!important}.gem-stage .s3{stop-color:#b98bff!important}.gem-stage .s4{stop-color:#ff5fb8!important}
   progress{border-radius:99px}
   progress::-webkit-progress-value{background:linear-gradient(90deg,#38d6ff,#b06bff);border-radius:99px}
   .stats span:nth-child(1) b,.stats span:nth-child(1){color:var(--accent)}

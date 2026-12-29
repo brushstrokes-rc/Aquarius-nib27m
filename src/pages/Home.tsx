@@ -33,7 +33,12 @@ export default function Home() {
       </section>
       <Card title={pending.length ? `${pending.length} tasks left` : "All tasks done"}>
         {(!targets.syllabus || !targets.skill) && <p className="study-hint"><Link to="/settings">Set your study minutes</Link> so study can score.</p>}
-        <div className="pending">{pending.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}</div>
+        {PILLARS.map(p => {
+          const tasks = pending.filter(t => t.pillar === p.id);
+          return !!tasks.length && <div key={p.id} className={`pending ${p.id === "activity" || p.id === "health" ? "three" : "two"}`}>
+            {tasks.map(t => <Link key={t.id} className={t.pillar} to={LINKS[t.id] ?? "/daily"}>{t.name.replace("/", "/\u200b")}<small>+{Math.round((t.points - taskPoints(t, date, done, targets)) * 100) / 100}</small></Link>)}
+          </div>;
+        })}
       </Card>
       <Card title={`${dayScore(date, done, targets)} / 100 points`}>
         <Chart full scored title="Total per day" days={days} series={[{ name: "Total", color: "var(--accent)", value: d => value(d) }]} />

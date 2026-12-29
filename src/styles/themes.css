@@ -72,3 +72,9 @@ main,.shell>div,figure{min-width:0}
   .picker .popup{bottom:calc(4.5rem + env(safe-area-inset-bottom));max-height:calc(100dvh - 9rem);overflow-y:auto}
   .picker .popup>button{width:100%;margin-top:.5rem}
 }
+/* Home task tiles: 3 per row for activity and health, 2 for study and plan, all one height */
+.pending.three,.pending.two{display:grid;gap:.5rem;margin-bottom:.5rem}
+.pending.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pending.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pending.three a,.pending.two a,.pending.three a:hover,.pending.two a:hover{flex-direction:column;justify-content:center;gap:.1rem;height:4rem;padding:.3rem .15rem;text-align:center;font-size:.8rem;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;transform:none}
+@media(max-width:700px){main{padding-left:20px;padding-right:20px}}

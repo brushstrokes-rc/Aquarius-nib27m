@@ -14,8 +14,8 @@ const change = (subject: Subject, edit: (copy: Subject) => void) => {
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 27 }, (_, i) => THIS_YEAR - i);
 
-// Commas and new lines separate names, except inside brackets: "Loops (for, while)" stays whole
-const splitNames = (text: string) => text.split(/[,\n](?![^()\[\]]*[)\]])/).map(n => n.trim()).filter(Boolean);
+// Only commas separate names (not inside brackets). Line breaks from pasted text become spaces.
+const splitNames = (text: string) => text.split(/,(?![^()\[\]]*[)\]])/).map(n => n.replace(/\s+/g, " ").trim()).filter(Boolean);
 
 function AddForm({ label, onAdd, many }: { label: string; onAdd: (name: string, all: string[]) => void; many?: boolean }) {
   const [name, setName] = useState("");
@@ -143,19 +143,21 @@ export default function Subjects() {
             </div>
             <AddForm label="Unit" onAdd={name => change(s, c => c.units.push({ name, topics: [] }))} />
             {s.units.map((u, i) => (
-              <div className="group" key={i}>
+              <details className="group unit" key={`${i}-${u.name}`} open>
+                <summary><b>{u.name}</b></summary>
                 <div className="inline">
-                  <b>{u.name}</b>
                   <Rename name={u.name} onSave={name => change(s, c => { c.units[i].name = name; })} />
+                  <button type="button" onClick={() => window.confirm(`Delete unit "${u.name}" and its topics? Study history is kept.`) && change(s, c => { c.units.splice(i, 1); })}>Delete unit</button>
                 </div>
                 {u.topics.map((t, n) => (
                   <div className="task" key={n}>
                     <span className="grow">{t.name}</span>
                     <Rename name={t.name} onSave={name => change(s, c => { c.units[i].topics[n].name = name; })} />
+                    <button type="button" aria-label={`Delete ${t.name}`} onClick={() => window.confirm(`Delete topic "${t.name}"?`) && change(s, c => { c.units[i].topics.splice(n, 1); })}>Delete</button>
                   </div>
                 ))}
                 <AddForm label="Topic" many onAdd={(_, all) => change(s, c => c.units[i].topics.push(...all.map(name => ({ name }))))} />
-              </div>
+              </details>
             ))}
             <Practicals subject={s} />
             <Uploads subject={s} />

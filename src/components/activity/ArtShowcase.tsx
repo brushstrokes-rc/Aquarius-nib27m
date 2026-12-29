@@ -1,50 +1,64 @@
 import { useEffect, useRef, useState } from "react";
-import { gsap, useGSAP } from "../../animations/gsapConfig";
 import type { Entry } from "../../database/database";
 
-function ArtCard({ blob, entry, delay }: { blob: Blob; entry: Entry; delay: number }) {
-  const card = useRef<HTMLElement>(null);
+function ArtCard({ blob, entry }: { blob: Blob; entry: Entry }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     const next = URL.createObjectURL(blob);
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [blob]);
-  useGSAP(() => {
-    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(card.current, { rotationY: -80, scale: 0.9, opacity: 0, transformPerspective: 900,
-        duration: 0.7, delay, ease: "back.out(1.3)", clearProps: "transform" });
-    });
-  }, { scope: card });
   return (
-    <figure ref={card} className="art-card">
+    <figure className="art-card">
       {url && <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`${entry.title}, ${entry.date}`} /></a>}
       <figcaption><b>{entry.title}</b><small>{[entry.artType, entry.date].filter(Boolean).join(", ")}</small></figcaption>
     </figure>
   );
 }
 
-// One artwork at a time as a card; "View all" lays out every image of the topic.
+// Swipeable cards that tilt as they move; "View all" lays out every full image.
 export default function ArtShowcase({ items }: { items: Entry[] }) {
   const cards = items.flatMap(entry => entry.images.map((blob, n) => ({ blob, entry, id: `${entry.id}-${n}` })));
+  const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [all, setAll] = useState(false);
+
+  const animate = () => {
+    const el = track.current;
+    if (!el || all) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const middle = el.scrollLeft + el.clientWidth / 2;
+    let nearest = 0, best = Infinity;
+    [...el.children].forEach((child, i) => {
+      const c = child as HTMLElement;
+      const d = (c.offsetLeft + c.offsetWidth / 2 - middle) / c.offsetWidth;
+      if (Math.abs(d) < best) { best = Math.abs(d); nearest = i; }
+      const x = Math.max(-1, Math.min(1, d));
+      c.style.transform = calm ? "" : `perspective(900px) rotateY(${-x * 35}deg) scale(${1 - Math.abs(x) * 0.18})`;
+      c.style.opacity = String(1 - Math.abs(x) * 0.45);
+    });
+    setIndex(nearest);
+  };
+  useEffect(animate);
+
   if (!cards.length) return null;
-  const at = index % cards.length;
-  const step = (n: number) => setIndex((at + n + cards.length) % cards.length);
+  const go = (i: number) => (track.current?.children[i] as HTMLElement | undefined)
+    ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   return (
     <div className="showcase">
-      <div className={all ? "art-grid" : "art-one"}>
-        {(all ? cards : [cards[at]]).map((c, i) => <ArtCard key={c.id} blob={c.blob} entry={c.entry} delay={Math.min(i, 8) * 0.08} />)}
+      <div ref={track} key={String(all)} className={all ? "art-grid" : "art-track"} onScroll={animate}>
+        {cards.map(c => <ArtCard key={c.id} blob={c.blob} entry={c.entry} />)}
       </div>
-      {cards.length > 1 && <div className="art-controls">
-        {!all && <>
-          <button type="button" aria-label="Previous artwork" onClick={() => step(-1)}>‹</button>
-          <span>{at + 1} of {cards.length}</span>
-          <button type="button" aria-label="Next artwork" onClick={() => step(1)}>›</button>
+      <div className="art-controls">
+        {!all && cards.length > 1 && <>
+          <button type="button" aria-label="Previous artwork" disabled={index === 0} onClick={() => go(index - 1)}>‹</button>
+          <span>{index + 1} of {cards.length}</span>
+          <button type="button" aria-label="Next artwork" disabled={index >= cards.length - 1} onClick={() => go(index + 1)}>›</button>
         </>}
-        <button type="button" onClick={() => setAll(!all)}>{all ? "Show one" : `View all (${cards.length})`}</button>
-      </div>}
+      </div>
+      <div className="art-controls">
+        <button type="button" onClick={() => setAll(!all)}>{all ? "Show cards" : `View all (${cards.length})`}</button>
+      </div>
     </div>
   );
 }

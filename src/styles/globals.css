@@ -110,3 +110,11 @@ button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 .hbar{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:.5rem;align-items:center;margin:.35rem 0;text-align:left;font-size:.85rem}
 .hbar i{display:flex;justify-content:flex-end;height:14px;margin:2px 0;border-radius:3px;position:relative;min-width:2px}
 .hbar em{position:absolute;left:calc(100% + 6px);font-style:normal;line-height:14px}
+.page-btn{display:inline-block;padding:.5rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-decoration:none}
+.art-track{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem 11%;scrollbar-width:none}
+.art-track .art-card{flex:0 0 100%;scroll-snap-align:center;will-change:transform}
+.art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:1rem;padding:1rem 0}
+.showcase .art-card{margin:0;min-width:0;padding:.6rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 10px 24px #0006}
+.showcase img{display:block;width:100%;height:min(60vh,460px);object-fit:contain}
+.art-card figcaption{display:grid;gap:.2rem;margin-top:.5rem}
+.art-controls{display:flex;justify-content:center;align-items:center;gap:.8rem;margin:.4rem 0 .8rem}

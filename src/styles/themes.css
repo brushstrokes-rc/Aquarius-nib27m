@@ -82,3 +82,4 @@ figcaption>label{white-space:nowrap}
 .tabrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}
 .tabrow button{min-width:0;padding:.55rem 0;font-size:.76rem;white-space:nowrap;transform:none}
 .tabrow button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:0 0 10px var(--accent)}
+.inline textarea{flex:1 1 100%;width:100%;font:inherit;font-size:16px;padding:.6rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}

@@ -14,18 +14,24 @@ const change = (subject: Subject, edit: (copy: Subject) => void) => {
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 27 }, (_, i) => THIS_YEAR - i);
 
-function AddForm({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
+// Commas and new lines separate names, except inside brackets: "Loops (for, while)" stays whole
+const splitNames = (text: string) => text.split(/[,\n](?![^()\[\]]*[)\]])/).map(n => n.trim()).filter(Boolean);
+
+function AddForm({ label, onAdd, many }: { label: string; onAdd: (name: string, all: string[]) => void; many?: boolean }) {
   const [name, setName] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onAdd(name.trim());
+    const all = many ? splitNames(name) : [name.trim()];
+    if (all.length) onAdd(all[0], all);
     setName("");
   };
   return (
     <form className="inline" onSubmit={submit}>
-      <input value={name} required placeholder={`${label} name`} aria-label={`${label} name`} onChange={e => setName(e.target.value)} />
-      <button>Add {label.toLowerCase()}</button>
+      {many
+        ? <textarea rows={3} value={name} required placeholder="Topic 1, Topic 2, Topic 3" aria-label={`${label} names, separated by commas`} onChange={e => setName(e.target.value)} />
+        : <input value={name} required placeholder={`${label} name`} aria-label={`${label} name`} onChange={e => setName(e.target.value)} />}
+      <button>Add {label.toLowerCase()}{many && "s"}</button>
     </form>
   );
 }
@@ -148,7 +154,7 @@ export default function Subjects() {
                     <Rename name={t.name} onSave={name => change(s, c => { c.units[i].topics[n].name = name; })} />
                   </div>
                 ))}
-                <AddForm label="Topic" onAdd={name => change(s, c => c.units[i].topics.push({ name }))} />
+                <AddForm label="Topic" many onAdd={(_, all) => change(s, c => c.units[i].topics.push(...all.map(name => ({ name }))))} />
               </div>
             ))}
             <Practicals subject={s} />

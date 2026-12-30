@@ -7,6 +7,15 @@
 <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
 <link rel="icon" type="image/png" href="%BASE_URL%icons/favicon.png" />
 <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Exo+2:wght@400;700&family=Orbitron:wght@700&display=swap" media="print" onload="this.media='all'" /></head>
-<body><div id="splash" style="position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#191d1e;color:#e9dcb4;font:700 2rem sans-serif;letter-spacing:.3em"><img src="%BASE_URL%icons/icon-512.png" alt="" style="width:min(62vw,260px)">XYRON<small hidden style="font-size:.9rem;letter-spacing:.1em;opacity:.7">Tap to start</small></div><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Exo+2:wght@400;700&family=Orbitron:wght@700&display=swap" media="print" onload="this.media='all'" /><style>
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;overflow:hidden;background:#141516 url(%BASE_URL%splash/bg.jpg) center/cover;color:#e9dcb4;font:700 2rem sans-serif;letter-spacing:.3em}
+#splash img{width:min(80vw,380px);aspect-ratio:1;transition:transform .6s cubic-bezier(.6,0,1,.6);animation:grow 2.2s ease-out both}
+#splash small{font-size:.9rem;letter-spacing:.1em;opacity:.7}
+#splash b,#splash small{transition:opacity .2s}
+#splash.zoom{opacity:0;pointer-events:none;transition:opacity .35s .3s}
+#splash.zoom img{transform:scale(9)}
+#splash.zoom b,#splash.zoom small{opacity:0}
+@keyframes grow{to{scale:1.1}}
+</style></head>
+<body><div id="splash"><img src="%BASE_URL%splash/logo.webp" alt="Xyron"><b>XYRON</b><small hidden>Tap to start</small></div><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

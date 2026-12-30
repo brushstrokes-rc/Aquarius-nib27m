@@ -5,8 +5,11 @@ const load = (name: string) => fetch(`${import.meta.env.BASE_URL}sounds/${name}`
 const startSound = load("start.wav");
 const clickSound = load("click.wav");
 
+export const isMuted = () => { try { return localStorage.getItem("xyron-mute") === "1"; } catch { return false; } };
+export const setMuted = (muted: boolean) => { try { localStorage.setItem("xyron-mute", muted ? "1" : "0"); } catch { /* storage blocked */ } };
+
 function play(buffer: AudioBuffer | null) {
-  if (!buffer) return;
+  if (!buffer || isMuted()) return;
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.connect(ctx.destination);
@@ -15,6 +18,8 @@ function play(buffer: AudioBuffer | null) {
 
 const BUTTONS = "button, summary, .page-btn, .tiles a, .pending a, .bottom-nav a, .sidebar a";
 document.addEventListener("click", async e => {
+  // This click sound belongs to the Futuristic theme; other themes get their own later
+  if (document.documentElement.dataset.theme !== "futuristic") return;
   const el = (e.target as Element).closest(BUTTONS);
   if (!el || (el instanceof HTMLButtonElement && el.type === "submit" && el.form)) return;
   await ctx.resume();
@@ -24,7 +29,9 @@ document.addEventListener("click", async e => {
 async function splashScreen() {
   const splash = document.getElementById("splash");
   if (!splash) return;
-  const hide = () => splash.remove();
+  // the logo zooms to fill the screen and opens the app
+  const hide = () => { splash.classList.add("zoom"); setTimeout(() => splash.remove(), 700); };
+  if (isMuted()) { setTimeout(hide, 1200); return; }
   const begin = async () => {
     const sound = await startSound;
     play(sound);

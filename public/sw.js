@@ -1,5 +1,5 @@
 // Makes Xyron installable and usable offline. Your data stays in IndexedDB, not here.
-const CACHE = "xyron-v6";
+const CACHE = "xyron-v7";
 
 // Save the page only after all its files are saved
 async function update() {
@@ -10,7 +10,7 @@ async function update() {
   for (const [, file] of html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g))
     if (!(await cache.match(file, { ignoreVary: true }))) await cache.add(file);
   // the sounds and splash logo, so they also work offline
-  for (const file of ["sounds/start.wav", "sounds/click.wav", "icons/icon-512.png"])
+  for (const file of ["sounds/start.wav", "sounds/click.wav", "splash/logo.webp", "splash/bg.jpg"])
     if (!(await cache.match(file, { ignoreVary: true }))) await cache.add(file);
   await cache.put("./", page.clone());
   return page;

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import SyncCard from "../components/settings/SyncCard";
 import DataManagement from "./DataManagement";
 import { ResetData, SoundCard } from "../components/settings/SoundAndReset";
 import { THEMES, useTheme } from "../themes/ThemeProvider";
@@ -65,6 +66,7 @@ export default function Settings() {
           {THEMES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
       </Card>
+      <SyncCard />
       <SoundCard />
       <ResetData />
       <DataManagement />

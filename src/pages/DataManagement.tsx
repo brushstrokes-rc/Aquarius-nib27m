@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Card from "../components/common/Card";
 import { db, saveSetting } from "../database/database";
 import { pack, readBackup } from "../utils/backup";
+import { saved } from "../sync/track";
 import { today } from "../utils/dates";
 
 export default function DataManagement() {
@@ -40,12 +41,13 @@ export default function DataManagement() {
         await table.bulkPut(data[table.name]);
       }
     });
+    await saved();
     window.alert("Backup restored.");
     window.location.reload();
     return "Backup restored.";
   });
   const reset = () => {
-    if (!window.confirm("Delete ALL Xyron data in this browser? Export a backup first.")) return;
+    if (!window.confirm("Delete ALL Xyron data on this AND every connected device? Export a backup first.")) return;
     if (window.prompt('Type DELETE to confirm') !== "DELETE") return;
     run("Deleting…", async () => {
       await db.transaction("rw", db.tables, async () => {
@@ -53,13 +55,14 @@ export default function DataManagement() {
         await saveSetting("trackingStart", today());
       });
       try { localStorage.removeItem("ahsp-rank"); } catch { /* optional */ }
+      await saved();
       window.location.reload();
       return "All data deleted.";
     });
   };
   return (
     <Card title="Data management">
-      <p>Your data is saved only in this browser. Clearing browser data deletes it, so export a backup regularly. {usage}</p>
+      <p>Your data is saved on this device and synced to the cloud. Export a backup now and then. {usage}</p>
       <p><button onClick={exportData} disabled={busy}>Export backup</button></p>
       <label>Import backup<input type="file" accept="application/json,.json" disabled={busy}
         onChange={e => { const file = e.target.files?.[0]; if (file) importData(file); e.target.value = ""; }} /></label>

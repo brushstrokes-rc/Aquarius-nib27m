@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./app";
+import "./utils/sound";
 import "./styles/globals.css";
 import "./styles/themes.css";
 import "./styles/neon.css";

@@ -13,7 +13,10 @@ if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
 
 // Cloud code loads separately so the app still opens fast
-import("./sync/cloud").then(c => c.start()).catch(() => { /* offline: local data still works */ });
+// It starts after the logo animation, so the zoom stays smooth
+window.addEventListener("splash-done", () => {
+  import("./sync/cloud").then(c => c.start()).catch(() => { /* offline: local data still works */ });
+}, { once: true });
 
 ReactDOM.createRoot(
   document.getElementById("root")!

@@ -136,7 +136,7 @@ export function WorkoutDashboard() {
     <div className="stack">
       <Card title="Workout dashboard">
         <label>Date<input type="date" max={now} value={day} onChange={e => setPicked(e.target.value)} /></label>
-        {!muscleList.length ? <p>No muscles yet. <Link to="/health/workout/add">Add workout</Link></p> : (
+        {!muscleList.length ? <p>No muscles yet.</p> : (
           <label>Muscle
             <select value={muscle} onChange={e => { setMuscle(e.target.value); clear(); setStatus(""); }}>
               <option value="">Select muscle</option>
@@ -144,7 +144,7 @@ export function WorkoutDashboard() {
             </select>
           </label>
         )}
-        {muscle && !names.length && <p>No workouts for {muscle}. <Link to="/health/workout/add">Add workout</Link></p>}
+        {muscle && !names.length && <p>No workouts for {muscle}.</p>}
         {muscle && names.length > 0 && (
           <label>Workout
             <select value={name} onChange={e => { setName(e.target.value); setSets([blank]); setStatus(""); }}>

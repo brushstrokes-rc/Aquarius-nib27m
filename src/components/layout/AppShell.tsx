@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { gsap, useGSAP } from "../../animations/gsapConfig";
 import { useTheme } from "../../themes/ThemeProvider";
+import FutureCursor from "./FutureCursor";
 import BottomNav from "./BottomNav";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
@@ -17,6 +18,7 @@ export default function AppShell() {
   }, { dependencies: [pathname, theme], revertOnUpdate: true });
   return (
     <div className="shell">
+      {theme === "futuristic" && <FutureCursor />}
       <Sidebar open={open} close={() => setOpen(false)} />
       <div>
         <Topbar toggle={() => setOpen(o => !o)} />

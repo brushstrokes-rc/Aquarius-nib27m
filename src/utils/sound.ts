@@ -30,7 +30,12 @@ async function splashScreen() {
   const splash = document.getElementById("splash");
   if (!splash) return;
   // the logo zooms to fill the screen and opens the app
-  const hide = () => { splash.classList.add("zoom"); setTimeout(() => splash.remove(), 700); };
+  const hide = () => { splash.classList.add("zoom"); setTimeout(() => { splash.remove(); window.dispatchEvent(new Event("splash-done")); }, 850); };
+  // Start timing only when the logo is really on screen (after the phone's own start screen)
+  await splash.querySelector("img")!.decode().catch(() => {});
+  if (document.visibilityState !== "visible") await new Promise(done => document.addEventListener("visibilitychange", done, { once: true }));
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  await new Promise(done => setTimeout(done, 500));
   if (isMuted()) { setTimeout(hide, 1200); return; }
   const begin = async () => {
     const sound = await startSound;

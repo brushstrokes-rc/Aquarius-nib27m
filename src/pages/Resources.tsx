@@ -3,9 +3,7 @@ import Thumb from "../components/common/Thumb";
 import { useTracker } from "../hooks/useTracker";
 
 const TOOLS = [["Claude", "https://claude.ai"], ["ChatGPT", "https://chatgpt.com"], ["Gemini", "https://gemini.google.com"]];
-// On Android this opens the WhatsApp app; on PC, WhatsApp Web
-const WHATSAPP = /Android/i.test(navigator.userAgent) ? "intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;end" : "https://web.whatsapp.com";
-const LINKS = [["ERP", "https://erp.ramanujancollege.ac.in/"], ["YouTube", "https://www.youtube.com"], ["WhatsApp", WHATSAPP]];
+const LINKS = [["ERP", "https://erp.ramanujancollege.ac.in/"], ["YouTube", "https://www.youtube.com"], ["Google", "https://www.google.com"]];
 const open = (file: File) => window.open(URL.createObjectURL(file), "_blank");
 
 export default function Resources() {
@@ -16,7 +14,7 @@ export default function Resources() {
         <div className="tiles">{TOOLS.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div>
       </Card>
       <Card title="Quick links">
-        <div className="tiles">{LINKS.map(([name, url]) => <a key={name} href={url} target={url.startsWith("intent:") ? undefined : "_blank"} rel="noreferrer">{name}</a>)}</div>
+        <div className="tiles">{LINKS.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer">{name}</a>)}</div>
       </Card>
       <Card title="Study material">
         {!subjects.length && <p>Add your subjects to see syllabus, PYQs and practical images here.</p>}

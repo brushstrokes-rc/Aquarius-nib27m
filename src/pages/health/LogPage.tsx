@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import PlanHistory from "../../components/plan/PlanHistory";
 import Card from "../../components/common/Card";
-import { db, saveSetting, type Log } from "../../database/database";
+import { db, saveSetting, type Log, setText } from "../../database/database";
 import { bodyMaintenance, sleepMinutes } from "../../engine/scoring/fromLogs";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
@@ -24,7 +24,7 @@ export const describe = (l: Log) => {
   if (l.type === "scope" || l.type === "explore") return `${v.topic}, ${v.minutes} min. ${v.notes}`;
   if (l.type === "cardio") return `${v.activity}, ${v.minutes} min ${v.distance ? `, ${v.distance} km` : ""}`;
   const sets = l.sets ?? [];
-  return `${v.exercise} (${v.muscle}, ${v.kind}): ${sets.map(s => `${s.weight}kg x ${s.reps}`).join(", ")}. Reps ${sets.reduce((a, s) => a + s.reps, 0)}, volume ${sets.reduce((a, s) => a + s.weight * s.reps, 0)} kg`;
+  return `${v.exercise} (${v.muscle}, ${v.kind}): ${sets.map(setText).join(", ")}. Reps ${sets.reduce((a, s) => a + s.reps, 0)}${sets.some(s => s.weight) ? `, volume ${sets.reduce((a, s) => a + s.weight * s.reps, 0)} kg` : ""}`;
 };
 
 type Mode = "both" | "add" | "dashboard";

@@ -1,5 +1,5 @@
 // Makes Xyron installable and usable offline. Your data stays in IndexedDB, not here.
-const CACHE = "xyron-v9";
+const CACHE = "xyron-v10";
 
 // Save the page only after all its files are saved
 async function update() {

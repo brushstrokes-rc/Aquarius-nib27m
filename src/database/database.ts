@@ -52,3 +52,6 @@ export async function saveCompletion(id: string, value: number) {
 }
 export const saveSetting = (key: string, value: unknown) =>
   db.settings.put({ key, value, updatedAt: new Date().toISOString() });
+
+// Bodyweight exercises (push-ups, pull-ups) are saved with weight 0 and show reps only
+export const setText = (s: { weight: number; reps: number }) => s.weight ? `${s.weight}kg x ${s.reps}` : `${s.reps} reps`;

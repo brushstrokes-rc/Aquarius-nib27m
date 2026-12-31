@@ -1,3 +1,4 @@
+import { setText } from "../../database/database";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Chart, Heatmap, Table } from "../../components/charts/Charts";
@@ -85,6 +86,7 @@ export default function Analytics() {
     const setNames = Array.from({ length: Math.max(1, ...mine.map(l => l.sets?.length ?? 0)) }, (_, i) => `Set ${i + 1}`);
     const chosen = setNames.includes(setNo) ? setNo : setNames[0];
     const oneSet = (key: "weight" | "reps") => (d: string) => mine.filter(l => l.date === d).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.sets?.[setNames.indexOf(chosen)]?.[key] ?? null;
+    const weighted = mine.some(l => l.sets?.some(s => s.weight)); // false for push-ups, pull-ups
     const worked = (d: string) => done.has(`muscle|${d}`) || done.has(`cardio|${d}`);
     return <>
       <Chart connect fit format={length} title="Sleep hours" days={days} series={[series("Duration", 2, hours)]} />
@@ -100,9 +102,9 @@ export default function Analytics() {
       {exercise ? <>
         {select("Exercise", names, exercise, setPick)}
         {select("Set", setNames, chosen, setSetNo)}
-        <Chart connect agg="max" format={String} title={`${exercise}: ${chosen}`} days={days} series={[{ name: "Weight (kg)", color: "#4f8ff7", value: oneSet("weight") }, { name: "Reps", color: "#5cbf78", value: oneSet("reps") }]} />
-        <Chart agg="sum" title="Volume (kg)" days={days} series={[series("Volume", 2, lift(s => s.reduce((a, x) => a + x.weight * x.reps, 0)))]} />
-        <Table head={["Date", "Sets"]} rows={[...days].reverse().filter(d => sets(d).length).map(d => [d, sets(d).map(s => `${s.weight}kg x ${s.reps}`).join(", ")])} />
+        <Chart connect agg="max" format={String} title={`${exercise}: ${chosen}`} days={days} series={[...(weighted ? [{ name: "Weight (kg)", color: "#4f8ff7", value: oneSet("weight") }] : []), { name: "Reps", color: "#5cbf78", value: oneSet("reps") }]} />
+        <Chart agg="sum" title={weighted ? "Volume (kg)" : "Total reps"} days={days} series={[series(weighted ? "Volume" : "Reps", 2, lift(s => s.reduce((a, x) => a + (weighted ? x.weight : 1) * x.reps, 0)))]} />
+        <Table head={["Date", "Sets"]} rows={[...days].reverse().filter(d => sets(d).length).map(d => [d, sets(d).map(setText).join(", ")])} />
       </> : <p>No exercises saved yet.</p>}
     </>;
   };

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Card from "../../components/common/Card";
 import Thumb from "../../components/common/Thumb";
-import { db, saveSetting, type Log } from "../../database/database";
+import { db, saveSetting, setText, type Log } from "../../database/database";
 import { useSelectedDate } from "../../hooks/useSelectedDate";
 import { useTracker } from "../../hooks/useTracker";
 
@@ -115,7 +115,7 @@ export function WorkoutDashboard() {
   const clear = () => { setEdit(undefined); setName(""); setSets([blank]); };
   const startEdit = (l: Log) => {
     setEdit(l); setPicked(l.date); setMuscle(l.values.muscle); setName(l.values.exercise); setStatus("");
-    setSets(l.sets?.map(s => ({ weight: String(s.weight), reps: String(s.reps) })) ?? [blank]);
+    setSets(l.sets?.map(s => ({ weight: s.weight ? String(s.weight) : "", reps: String(s.reps) })) ?? [blank]);
     window.scrollTo(0, 0);
   };
   const save = async (e: FormEvent) => {
@@ -155,10 +155,10 @@ export function WorkoutDashboard() {
         )}
         {name && <form onSubmit={save} onChange={() => setStatus("")}>
           {exercise && <p><Thumb blob={exercise.image} /><br />{exercise.kind}</p>}
-          {last && <p>Last time ({last.date}): {(last.sets ?? []).map(s => `${s.weight}kg x ${s.reps}`).join(", ")}</p>}
+          {last && <p>Last time ({last.date}): {(last.sets ?? []).map(setText).join(", ")}</p>}
           {sets.map((s, i) => (
             <div className="task" key={i}>Set {i + 1}
-              {(["reps", "weight"] as const).map(k => <input key={k} type="number" required min={0} step={k === "reps" ? 1 : "any"} placeholder={k === "reps" ? "Reps" : "Kg"} aria-label={`Set ${i + 1} ${k}`}
+              {(["reps", "weight"] as const).map(k => <input key={k} type="number" required={k === "reps"} min={0} step={k === "reps" ? 1 : "any"} placeholder={k === "reps" ? "Reps" : "Kg (optional)"} aria-label={`Set ${i + 1} ${k}`}
                 value={s[k]} onChange={e => setSets(sets.map((x, n) => n === i ? { ...x, [k]: e.target.value } : x))} />)}
               {sets.length > 1 && <button type="button" onClick={() => setSets(sets.filter((_, n) => n !== i))}>Remove</button>}
             </div>
@@ -187,7 +187,7 @@ export function WorkoutDashboard() {
                           <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).then(clear, fail)}>Delete</button>
                         </div>
                       </div>
-                      <ul>{(l.sets ?? []).map((s, i) => <li key={i}><span className="node">Set {i + 1}: {s.weight} kg × {s.reps} reps</span></li>)}</ul>
+                      <ul>{(l.sets ?? []).map((s, i) => <li key={i}><span className="node">Set {i + 1}: {setText(s)}</span></li>)}</ul>
                     </li>
                   ))}</ul>
                 </li>

@@ -84,3 +84,15 @@ figcaption>label{white-space:nowrap}
 .tabrow button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:0 0 10px var(--accent)}
 .inline textarea{flex:1 1 100%;width:100%;font:inherit;font-size:16px;padding:.6rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
 .unit>summary{cursor:pointer;padding:.6rem 0}
+
+/* Phones: dropdown opens under the field in the theme colours, not as the Android popup */
+@media (pointer:coarse){
+  @supports (appearance:base-select){
+    select,::picker(select){appearance:base-select}
+    select{justify-content:space-between;align-items:center;gap:.5rem}
+    ::picker(select){background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:var(--radius);padding:.25rem;margin-block:2px;max-height:45vh;overflow-y:auto}
+    option{padding:.6rem .75rem;border-radius:4px;color:var(--ink)}
+    option:checked{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+    option::checkmark{display:none}
+  }
+}

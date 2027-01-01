@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import PlanHistory from "../../components/plan/PlanHistory";
 import Card from "../../components/common/Card";
 import { db, saveSetting, type Log, setText } from "../../database/database";
@@ -20,7 +20,8 @@ const FIELDS: Record<Log["type"], Field[]> = {
 export const describe = (l: Log) => {
   const v = l.values;
   if (l.type === "sleep") return `${v.bed} to ${v.wake}, ${Math.floor(sleepMinutes(v) / 60)}h ${sleepMinutes(v) % 60}m (target ${l.target}h). ${v.notes}`;
-  if (l.type === "diet") return `${v.weight} kg, ${v.calories} kcal${v.maintenance ? ` of ${v.maintenance}` : ""}, protein ${v.protein} of ${2 * Number(v.weight)} g, carbs ${v.carbs} g, fats ${v.fats} g${v.water ? `, water ${v.water} L` : ""}`;
+  if (l.type === "diet") return [`${v.weight} kg`, v.calories && `${v.calories} kcal${v.maintenance ? ` of ${v.maintenance}` : ""}`,
+    v.protein && `protein ${v.protein} of ${2 * Number(v.weight)} g`, v.carbs && `carbs ${v.carbs} g`, v.fats && `fats ${v.fats} g`, v.water && `water ${v.water} L`].filter(Boolean).join(", ");
   if (l.type === "scope" || l.type === "explore") return `${v.topic}, ${v.minutes} min. ${v.notes}`;
   if (l.type === "cardio") return `${v.activity}, ${v.minutes} min ${v.distance ? `, ${v.distance} km` : ""}`;
   const sets = l.sets ?? [];
@@ -38,8 +39,13 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
   const [round, setRound] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const todayOrPicked = date > now ? now : date;
+  const [day, setDay] = useState(edit?.date ?? todayOrPicked);
+  // diet: one record per date, so a saved date can only be edited
+  const existing = type === "diet" && !edit ? items.find(l => l.date === day) : undefined;
   const reset = (l?: Log) => {
     setEdit(l);
+    setDay(l?.date ?? todayOrPicked);
     setRound(r => r + 1);
   };
   const sleepTarget = get<number>("sleepHours") ?? 8;
@@ -87,13 +93,15 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
       {mode !== "dashboard" && <Card title={`${edit ? "Edit" : "Add"} ${type}`}>
         {type === "sleep" && setting("sleepHours", "Sleep target (hours)", sleepTarget, "number")}
         <form key={round} onSubmit={save} onChange={() => setStatus("")}>
-          <label>{type === "sleep" ? "Wake-up date" : "Date"}<input name="date" type="date" required max={now} defaultValue={edit?.date ?? (date > now ? now : date)} /></label>
+          <label>{type === "sleep" ? "Wake-up date" : "Date"}<input name="date" type="date" required max={now} value={day} onChange={e => setDay(e.target.value)} /></label>
+          {existing ? <p>Weight for this date is saved ({existing.values.weight} kg). <button type="button" onClick={() => reset(existing)}>Edit</button></p> : <>
           {FIELDS[type].map(([key, label, kind]) => (
             <label key={key}>{label}
-              <input name={key} type={kind} step="any" min={kind === "number" ? 0 : undefined} required={!["notes", "distance", "link"].includes(key)} defaultValue={edit?.values[key]} />
+              <input name={key} type={kind} step="any" min={kind === "number" ? 0 : undefined} required={type === "diet" ? key === "weight" : !["notes", "distance", "link"].includes(key)} defaultValue={edit?.values[key]} />
             </label>
           ))}
           <button disabled={busy}>Save</button> {edit && <button type="button" onClick={() => reset()}>Cancel</button>}
+          </>}
           <span role="status"> {status}</span>
         </form>
       </Card>}
@@ -124,8 +132,8 @@ function Page({ type, mode }: { type: Log["type"]; mode: Mode }) {
             <tr key={l.id}>
               {(type === "sleep" ? [l.date, l.values.bed, l.values.wake, hours(sleepMinutes(l.values)), `${l.target}h`]
                 : [l.date, l.values.weight, l.values.calories, l.values.maintenance || "-", l.values.protein, 2 * Number(l.values.weight), l.values.carbs, l.values.fats]
-              ).map((v, i) => <td key={i}>{v}</td>)}
-              <td><Link to={`/health/${type}/add?id=${l.id}`}>Edit</Link> <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button></td>
+              ).map((v, i) => <td key={i}>{v === "" || v === undefined ? "-" : v}</td>)}
+              <td><button onClick={() => navigate(`/health/${type}/add?id=${l.id}`)}>Edit</button> <button onClick={() => window.confirm("Delete this record?") && db.logs.delete(l.id!).catch(fail)}>Delete</button></td>
             </tr>
           ))}</tbody>
         </table></div>}
